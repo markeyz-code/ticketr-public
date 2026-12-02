@@ -346,8 +346,19 @@
                     <p class="field-hint">Your tickets and private wallet link are sent here. Check the spelling.</p>
                   </div>
                   <div>
-                    <label class="label" for="buyer-phone">Phone <span class="text-muted/70 normal-case tracking-normal">(optional)</span></label>
-                    <input id="buyer-phone" v-model.trim="buyer.phone" type="tel" autocomplete="tel" placeholder="+234…" class="input" />
+                    <label class="label" for="buyer-phone">WhatsApp number</label>
+                    <input
+                      id="buyer-phone"
+                      v-model.trim="buyer.phone"
+                      type="tel"
+                      autocomplete="tel"
+                      placeholder="+234…"
+                      class="input"
+                      :class="{ 'input-error': showBuyerErrors && errors.buyerPhone }"
+                      @blur="touched.buyerPhone = true"
+                    />
+                    <p v-if="showBuyerErrors && errors.buyerPhone" class="field-error">{{ errors.buyerPhone }}</p>
+                    <p class="field-hint">We use this for your WhatsApp ticket updates and entry coordination.</p>
                   </div>
                 </div>
 
@@ -789,9 +800,9 @@ const quantity = reactive<Record<string, number>>({});
 const buyer = reactive({ name: '', email: '', phone: '' });
 const sameAsBuyer = ref(true);
 const acceptedTerms = ref(false);
-const touched = reactive({ buyerName: false, attendees: false });
+const touched = reactive({ buyerName: false, buyerPhone: false, attendees: false });
 const attempted = ref(false);
-const showBuyerErrors = computed(() => touched.buyerName || attempted.value);
+const showBuyerErrors = computed(() => touched.buyerName || touched.buyerPhone || attempted.value);
 const promoInput = ref('');
 const promoPending = ref(false);
 const promoError = ref('');
@@ -894,10 +905,14 @@ watch(total, (value) => {
   if (value < 20000) installment.value = false;
 });
 
-const errors = computed(() => ({
-  buyerName: !buyer.name || buyer.name.length < 2 ? 'Enter the buyer’s full name' : '',
-  buyerEmail: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(buyer.email) ? 'Enter a valid email address' : '',
-}));
+const errors = computed(() => {
+  const phoneDigits = buyer.phone.replace(/\D/g, '');
+  return {
+    buyerName: !buyer.name || buyer.name.length < 2 ? 'Enter the buyer’s full name' : '',
+    buyerEmail: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(buyer.email) ? 'Enter a valid email address' : '',
+    buyerPhone: phoneDigits.length < 7 ? 'Enter a valid WhatsApp number' : '',
+  };
+});
 
 function customInputType(field: any): string {
   if (['number', 'email', 'tel', 'date'].includes(field.type)) return field.type;
@@ -945,6 +960,7 @@ const canSubmit = computed(
     itemCount.value > 0 &&
     !errors.value.buyerName &&
     !errors.value.buyerEmail &&
+    !errors.value.buyerPhone &&
     !attendeeError.value &&
     acceptedTerms.value,
 );
@@ -1100,8 +1116,9 @@ async function submitOrder() {
   attempted.value = true;
   touched.attendees = true;
   touched.buyerName = true;
+  touched.buyerPhone = true;
   if (!canSubmit.value) {
-    submitError.value = attendeeError.value || errors.value.buyerName || errors.value.buyerEmail || 'Check the highlighted fields.';
+    submitError.value = attendeeError.value || errors.value.buyerName || errors.value.buyerEmail || errors.value.buyerPhone || 'Check the highlighted fields.';
     return;
   }
 
