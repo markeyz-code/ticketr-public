@@ -47,14 +47,15 @@
             <!-- Gallery -->
             <section>
               <div class="relative overflow-hidden rounded-[22px] border border-line bg-ink/5">
-                <div class="relative">
+                <div class="relative" :style="{ height: `${coverHeight}px` }">
                   <img
                     v-if="galleryImages.length"
                     :src="galleryImages[activeImage]"
                     :alt="event.title"
-                    class="block w-full h-auto"
+                    class="w-full h-full"
+                    :style="{ objectFit: coverFit, objectPosition: coverPosition }"
                   />
-                  <div v-else class="aspect-[16/9] w-full bg-grid bg-paper flex items-center justify-center">
+                  <div v-else class="w-full h-full bg-grid bg-paper flex items-center justify-center">
                     <Ticket class="w-16 h-16 text-ink/15" />
                   </div>
                   <div class="absolute inset-x-0 top-0 p-3 flex items-start justify-between gap-2">
@@ -746,6 +747,11 @@ const galleryImages = computed<string[]>(() => {
   return Array.from(new Set(images.filter(Boolean)));
 });
 const activeImage = ref(0);
+const coverHeight = computed(() =>
+  Math.min(1200, Math.max(200, Number(event.value?.coverHeight) || 520)),
+);
+const coverFit = computed(() => (event.value?.coverFit === 'contain' ? 'contain' : 'cover'));
+const coverPosition = computed(() => event.value?.coverPosition || 'center');
 const isManualTransfer = computed(
   () => tenant.value?.paymentMethod === 'MANUAL_TRANSFER',
 );
