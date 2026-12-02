@@ -1,7 +1,111 @@
 <template>
   <div class="bg-paper">
-    <!-- ============================= HERO ============================= -->
-    <section class="relative overflow-hidden border-b border-line">
+    <!-- ============================= TENANT HERO ============================= -->
+    <section v-if="tenant" class="relative overflow-hidden bg-ink text-paper border-b border-white/10">
+      <div class="absolute inset-0 pointer-events-none">
+        <img
+          v-if="featured?.bannerUrl || featured?.carouselImages?.[0]"
+          :src="featured.bannerUrl || featured.carouselImages[0]"
+          alt=""
+          class="w-full h-full object-cover opacity-25 scale-105"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-ink/50" />
+        <div class="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-ink/30" />
+        <div class="absolute -top-32 right-0 w-[520px] h-[520px] rounded-full bg-lime/10 blur-[120px]" />
+      </div>
+
+      <div class="shell relative py-12 sm:py-16 lg:py-20">
+        <div class="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-14 items-center">
+          <div class="animate-float-in">
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-paper/80 backdrop-blur">
+              <span class="w-1.5 h-1.5 rounded-full bg-lime animate-pulse" />
+              Official storefront · {{ tenant.name }}
+            </span>
+
+            <h1 class="mt-5 font-display text-[2.9rem] leading-[0.96] sm:text-6xl lg:text-[4.4rem] font-semibold tracking-[-0.045em] text-paper">
+              Great nights<br />
+              <span class="italic text-lime">start here.</span>
+            </h1>
+
+            <p class="mt-5 text-[15px] sm:text-base text-paper/65 max-w-md leading-relaxed">
+              The line-up is live. Find your next night out, secure a verified pass in seconds,
+              and walk in like you own the place.
+            </p>
+
+            <div class="mt-7 flex flex-col sm:flex-row gap-2.5 max-w-lg">
+              <div class="relative flex-1">
+                <Search class="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2" />
+                <input
+                  v-model="searchInput"
+                  type="search"
+                  placeholder="Search events, venues, campuses"
+                  aria-label="Search events"
+                  class="input !rounded-full !pl-11 !py-3.5 !bg-white/95 !border-white/20 shadow-card"
+                  @keyup.enter="applySearch"
+                />
+              </div>
+              <button class="btn-accent !rounded-full px-6" type="button" @click="applySearch">
+                Find tickets
+              </button>
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] font-semibold text-paper/55">
+              <span class="flex items-center gap-1.5"><ShieldCheck class="w-4 h-4 text-lime" /> Single-use QR</span>
+              <span class="flex items-center gap-1.5"><RefreshCcw class="w-4 h-4 text-lime" /> Face-value resale</span>
+              <span class="flex items-center gap-1.5"><Wallet class="w-4 h-4 text-lime" /> Private wallet</span>
+            </div>
+          </div>
+
+          <div v-if="featured" class="relative animate-float-in" style="animation-delay: 90ms">
+            <NuxtLink
+              :to="eventLink(featured)"
+              class="group block relative rounded-[26px] overflow-hidden border border-white/15 bg-white/5 shadow-pop"
+            >
+              <div class="relative aspect-[4/3] overflow-hidden bg-ink/20">
+                <img
+                  v-if="featured.bannerUrl || featured.carouselImages?.[0]"
+                  :src="featured.bannerUrl || featured.carouselImages[0]"
+                  :alt="featured.title"
+                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
+                <div class="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                  <div class="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.12em] text-paper/70">
+                    <CalendarDays class="w-3.5 h-3.5" />
+                    {{ formatDate(featured.startDate, { weekday: 'short', day: 'numeric', month: 'short' }) }}
+                    <span class="w-1 h-1 rounded-full bg-paper/40" />
+                    {{ formatTime(featured.startDate) }}
+                  </div>
+                  <h2 class="font-display text-2xl sm:text-3xl font-semibold leading-tight mt-2 line-clamp-2 text-paper">
+                    {{ featured.title }}
+                  </h2>
+                  <div class="mt-3 flex items-center justify-between gap-3">
+                    <span class="text-[12.5px] text-paper/70 flex items-center gap-1.5 min-w-0">
+                      <MapPin class="w-3.5 h-3.5 shrink-0" />
+                      <span class="truncate">{{ featured.isVirtual ? 'Online' : featured.location }}</span>
+                    </span>
+                    <span class="chip-lime !text-[10px]">{{ fromPrice(featured) }}</span>
+                  </div>
+                </div>
+              </div>
+            </NuxtLink>
+
+            <div class="absolute -left-3 -bottom-4 sm:-left-5 sm:-bottom-5 bg-white text-ink border border-line rounded-2xl shadow-lift px-4 py-3 flex items-center gap-3 max-w-[240px]">
+              <span class="w-9 h-9 rounded-xl bg-lime flex items-center justify-center shrink-0">
+                <ScanLine class="w-4 h-4 text-ink" />
+              </span>
+              <div class="min-w-0">
+                <p class="text-[10.5px] font-bold uppercase tracking-[0.1em] text-muted">Gate verified</p>
+                <p class="text-[13px] font-semibold text-ink leading-tight">{{ featured.remaining ?? 0 }} seats left</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= GLOBAL HERO ============================= -->
+    <section v-else class="relative overflow-hidden border-b border-line">
       <div class="absolute inset-0 bg-grid opacity-70 pointer-events-none" />
       <div class="absolute -top-40 -right-24 w-[520px] h-[520px] rounded-full bg-lime/25 blur-[120px] pointer-events-none" />
 
