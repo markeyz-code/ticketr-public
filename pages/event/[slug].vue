@@ -47,14 +47,14 @@
             <!-- Gallery -->
             <section>
               <div class="relative overflow-hidden rounded-[22px] border border-line bg-ink/5">
-                <div class="relative aspect-[16/9] sm:aspect-[16/8]">
+                <div class="relative">
                   <img
                     v-if="galleryImages.length"
                     :src="galleryImages[activeImage]"
                     :alt="event.title"
-                    class="w-full h-full object-cover"
+                    class="block w-full h-auto"
                   />
-                  <div v-else class="w-full h-full bg-grid bg-paper flex items-center justify-center">
+                  <div v-else class="aspect-[16/9] w-full bg-grid bg-paper flex items-center justify-center">
                     <Ticket class="w-16 h-16 text-ink/15" />
                   </div>
                   <div class="absolute inset-x-0 top-0 p-3 flex items-start justify-between gap-2">
