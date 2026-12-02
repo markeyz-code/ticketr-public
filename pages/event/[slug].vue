@@ -375,10 +375,10 @@
                       <input v-model.trim="row.email" type="email" placeholder="Attendee email" class="input !py-2.5" :class="{ 'input-error': touched.attendees && !row.email }" />
                     </template>
                     <div v-if="requireDepartment">
-                      <select v-if="departmentOptions.length" v-model="row.department" class="input !py-2.5">
+                      <UiSelect v-if="departmentOptions.length" v-model="row.department" class="input !py-2.5">
                         <option value="">Select {{ departmentLabel.toLowerCase() }}</option>
                         <option v-for="option in departmentOptions" :key="option" :value="option">{{ option }}</option>
-                      </select>
+                      </UiSelect>
                       <input v-else v-model.trim="row.department" type="text" :placeholder="departmentLabel" class="input !py-2.5" />
                     </div>
                     <div
@@ -389,10 +389,10 @@
                       <label class="block text-[10px] font-bold uppercase tracking-[0.1em] text-muted mb-1">
                         {{ field.label }} <span v-if="field.required" class="text-coral">*</span>
                       </label>
-                      <select v-if="field.type === 'select'" v-model="row.custom[field.name]" class="input !py-2.5">
+                      <UiSelect v-if="field.type === 'select'" v-model="row.custom[field.name]" class="input !py-2.5">
                         <option value="">Select option</option>
                         <option v-for="option in field.options" :key="option" :value="option">{{ option }}</option>
-                      </select>
+                      </UiSelect>
                       <input v-else v-model.trim="row.custom[field.name]" type="text" class="input !py-2.5" />
                     </div>
                   </div>
