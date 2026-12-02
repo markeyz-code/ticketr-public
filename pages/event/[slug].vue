@@ -389,11 +389,53 @@
                       <label class="block text-[10px] font-bold uppercase tracking-[0.1em] text-muted mb-1">
                         {{ field.label }} <span v-if="field.required" class="text-coral">*</span>
                       </label>
-                      <UiSelect v-if="field.type === 'select'" v-model="row.custom[field.name]" class="input !py-2.5">
+                      <p v-if="field.helpText" class="text-[10.5px] text-muted mb-1.5">{{ field.helpText }}</p>
+
+                      <textarea
+                        v-if="field.type === 'textarea'"
+                        v-model.trim="row.custom[field.name]"
+                        rows="3"
+                        class="input !py-2.5 resize-y"
+                        :placeholder="field.placeholder || 'Type your answer'"
+                      />
+                      <UiSelect
+                        v-else-if="field.type === 'select'"
+                        v-model="row.custom[field.name]"
+                        class="input !py-2.5"
+                        :placeholder="field.placeholder || 'Select option'"
+                      >
                         <option value="">Select option</option>
-                        <option v-for="option in field.options" :key="option" :value="option">{{ option }}</option>
+                        <option v-for="option in field.options || []" :key="option" :value="option">{{ option }}</option>
                       </UiSelect>
-                      <input v-else v-model.trim="row.custom[field.name]" type="text" class="input !py-2.5" />
+                      <div v-else-if="field.type === 'radio'" class="grid gap-2 rounded-lg border border-line bg-paper/40 p-3">
+                        <label v-for="option in field.options || []" :key="option" class="flex items-center gap-2.5 text-[12px] text-ink cursor-pointer">
+                          <input
+                            v-model="row.custom[field.name]"
+                            type="radio"
+                            :name="`${row.key}-${field.name}`"
+                            :value="option"
+                            class="w-3.5 h-3.5 border-line text-forest focus:ring-forest"
+                          />
+                          {{ option }}
+                        </label>
+                        <p v-if="!(field.options || []).length" class="text-[11px] text-muted">No choices configured.</p>
+                      </div>
+                      <label v-else-if="field.type === 'checkbox'" class="flex items-start gap-2.5 rounded-lg border border-line bg-paper/40 p-3 text-[12px] text-ink cursor-pointer">
+                        <input
+                          type="checkbox"
+                          :checked="row.custom[field.name] === 'true'"
+                          class="mt-0.5 w-4 h-4 rounded border-line text-forest focus:ring-forest"
+                          @change="toggleCustomCheckbox(row, field)"
+                        />
+                        <span>{{ field.placeholder || 'Yes, I confirm' }}</span>
+                      </label>
+                      <input
+                        v-else
+                        v-model.trim="row.custom[field.name]"
+                        :type="customInputType(field)"
+                        class="input !py-2.5"
+                        :placeholder="field.placeholder || ''"
+                      />
                     </div>
                   </div>
                   <p v-if="attendeeError" class="field-error">{{ attendeeError }}</p>
@@ -857,6 +899,15 @@ const errors = computed(() => ({
   buyerEmail: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(buyer.email) ? 'Enter a valid email address' : '',
 }));
 
+function customInputType(field: any): string {
+  if (['number', 'email', 'tel', 'date'].includes(field.type)) return field.type;
+  return 'text';
+}
+
+function toggleCustomCheckbox(row: AttendeeRow, field: any) {
+  row.custom[field.name] = row.custom[field.name] === 'true' ? '' : 'true';
+}
+
 const attendeeError = computed(() => {
   if (!touched.attendees) return '';
   for (const row of attendeeRows.value) {
@@ -866,7 +917,23 @@ const attendeeError = computed(() => {
       return `Select ${departmentLabel.value.toLowerCase()} for ${row.label}`;
     }
     for (const field of customFields.value) {
-      if (field.required && !row.custom[field.name]) return `${field.label} is required for ${row.label}`;
+      const raw = row.custom[field.name];
+      const value = String(raw ?? '').trim();
+      const missing = field.type === 'checkbox' ? value !== 'true' : !value;
+      if (field.required && missing) return `${field.label} is required for ${row.label}`;
+      if (!value) continue;
+      if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
+        return `Enter a valid email for ${field.label} (${row.label})`;
+      }
+      if (field.type === 'number' && !Number.isFinite(Number(value))) {
+        return `${field.label} must be a number for ${row.label}`;
+      }
+      if (field.type === 'tel' && value.replace(/\D/g, '').length < 7) {
+        return `Enter a valid phone number for ${field.label} (${row.label})`;
+      }
+      if (field.type === 'date' && Number.isNaN(Date.parse(value))) {
+        return `Enter a valid date for ${field.label} (${row.label})`;
+      }
     }
   }
   return '';
