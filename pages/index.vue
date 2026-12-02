@@ -27,12 +27,26 @@
               <span class="italic text-lime">start here.</span>
             </h1>
 
-            <p class="mt-5 text-[15px] sm:text-base text-paper/65 max-w-md leading-relaxed">
+            <p v-if="featured && events.length === 1" class="mt-5 text-[15px] sm:text-base text-paper/65 max-w-md leading-relaxed">
+              {{ featured.title }} is almost here. {{ formatDate(featured.startDate, { weekday: 'long', day: 'numeric', month: 'long' }) }}
+              · {{ featured.isVirtual ? 'Online' : featured.location === 'Undisclosed' ? 'Venue revealed to ticket holders' : featured.location }}.
+              Secure a verified pass in seconds — one QR, no queues, no screenshots.
+            </p>
+            <p v-else class="mt-5 text-[15px] sm:text-base text-paper/65 max-w-md leading-relaxed">
               The line-up is live. Find your next night out, secure a verified pass in seconds,
               and walk in like you own the place.
             </p>
 
-            <div class="mt-7 flex flex-col sm:flex-row gap-2.5 max-w-lg">
+            <div v-if="featured && events.length === 1" class="mt-7 flex flex-col sm:flex-row gap-2.5 max-w-lg">
+              <NuxtLink :to="eventLink(featured)" class="btn-accent !rounded-full px-6">
+                Get tickets
+              </NuxtLink>
+              <NuxtLink to="/my-tickets" class="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-5 py-3 text-[13px] font-semibold text-paper/80 hover:bg-white/10 transition">
+                I already have tickets
+              </NuxtLink>
+            </div>
+
+            <div v-else class="mt-7 flex flex-col sm:flex-row gap-2.5 max-w-lg">
               <div class="relative flex-1">
                 <Search class="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2" />
                 <input
