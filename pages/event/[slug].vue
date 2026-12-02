@@ -366,8 +366,14 @@
                       <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">{{ row.label }}</p>
                       <span class="mono text-[10px] text-muted">{{ row.tierName }}</span>
                     </div>
-                    <input v-model.trim="row.name" :disabled="sameAsBuyer" type="text" placeholder="Attendee full name" class="input !py-2.5" :class="{ 'input-error': touched.attendees && !row.name }" />
-                    <input v-model.trim="row.email" :disabled="sameAsBuyer" type="email" placeholder="Attendee email" class="input !py-2.5" :class="{ 'input-error': touched.attendees && !row.email }" />
+                    <div v-if="sameAsBuyer" class="rounded-lg bg-paper border border-line px-3 py-2 text-[11.5px] text-muted">
+                      Using buyer details: <span class="font-semibold text-ink">{{ buyer.name || 'name above' }}</span>
+                      <span class="mx-1">·</span>{{ buyer.email || 'email above' }}
+                    </div>
+                    <template v-else>
+                      <input v-model.trim="row.name" type="text" placeholder="Attendee full name" class="input !py-2.5" :class="{ 'input-error': touched.attendees && !row.name }" />
+                      <input v-model.trim="row.email" type="email" placeholder="Attendee email" class="input !py-2.5" :class="{ 'input-error': touched.attendees && !row.email }" />
+                    </template>
                     <div v-if="requireDepartment">
                       <select v-if="departmentOptions.length" v-model="row.department" class="input !py-2.5">
                         <option value="">Select {{ departmentLabel.toLowerCase() }}</option>
@@ -375,7 +381,11 @@
                       </select>
                       <input v-else v-model.trim="row.department" type="text" :placeholder="departmentLabel" class="input !py-2.5" />
                     </div>
-                    <div v-for="field in customFields" :key="field.name">
+                    <div
+                      v-for="field in customFields"
+                      v-show="!(sameAsBuyer && buyer.phone && isPhoneField(field))"
+                      :key="field.name"
+                    >
                       <label class="block text-[10px] font-bold uppercase tracking-[0.1em] text-muted mb-1">
                         {{ field.label }} <span v-if="field.required" class="text-coral">*</span>
                       </label>
@@ -703,7 +713,32 @@ const organizerLink = computed(() => (tenantSlug.value ? `/?tenant=${tenantSlug.
 const departmentOptions = computed<string[]>(() => event.value?.formSettings?.departmentOptions || []);
 const departmentLabel = computed(() => event.value?.formSettings?.departmentLabel || 'Department');
 const requireDepartment = computed(() => event.value?.formSettings?.requireDepartment !== false);
-const customFields = computed<any[]>(() => event.value?.formSettings?.customFields || []);
+const customFields = computed<any[]>(() => {
+  const fields = event.value?.formSettings?.customFields || [];
+  // Older events often contain custom "Full Name" / "Email Address" questions
+  // even though every pass already has dedicated attendee name/email fields.
+  return fields.filter((field: any) => !isIdentityField(field));
+});
+
+function isIdentityField(field: any) {
+  const value = `${field?.name || ''} ${field?.label || ''}`
+    .toLowerCase()
+    .replace(/[_-]+/g, ' ');
+  return /\b(full name|name|email address|email)\b/.test(value);
+}
+
+function isPhoneField(field: any) {
+  return /phone|whatsapp|mobile|telephone|tel\b/i.test(`${field?.name || ''} ${field?.label || ''}`);
+}
+
+function syncBuyerPhoneToAttendees() {
+  if (!sameAsBuyer.value || !buyer.phone) return;
+  attendeeRows.value.forEach((row) => {
+    customFields.value.filter(isPhoneField).forEach((field) => {
+      row.custom[field.name] = buyer.phone;
+    });
+  });
+}
 
 // ---------------------------------------------------------------------------
 // Selection state
@@ -759,7 +794,11 @@ function setQuantity(tier: any, next: number) {
       name: sameAsBuyer.value ? buyer.name : '',
       email: sameAsBuyer.value ? buyer.email : '',
       department: '',
-      custom: {},
+      custom: sameAsBuyer.value && buyer.phone
+        ? Object.fromEntries(
+            customFields.value.filter(isPhoneField).map((field) => [field.name, buyer.phone]),
+          )
+        : {},
     });
   }
   if (rows.length > target) rows.splice(target);
@@ -849,7 +888,12 @@ watch(sameAsBuyer, (apply) => {
     row.name = buyer.name;
     row.email = buyer.email;
   });
+  syncBuyerPhoneToAttendees();
 });
+watch(
+  () => buyer.phone,
+  () => syncBuyerPhoneToAttendees(),
+);
 watch(
   () => buyer.name,
   (value) => {
@@ -958,8 +1002,8 @@ async function createOrder() {
         tierId,
         quantity: count,
         attendees: rows.map((row) => ({
-          name: row.name || buyer.name,
-          email: row.email || buyer.email,
+          name: sameAsBuyer.value ? buyer.name : row.name || buyer.name,
+          email: sameAsBuyer.value ? buyer.email : row.email || buyer.email,
           departmentCode: row.department || undefined,
           customData: row.custom || {},
         })),
