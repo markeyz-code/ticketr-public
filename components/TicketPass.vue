@@ -69,15 +69,6 @@
             >
               <Tag class="w-3.5 h-3.5" /> Resell
             </button>
-            <a
-              v-if="walletToken && ticket.hasPdfTemplate !== false && ticket.status !== 'CANCELLED'"
-              :href="`${apiBase()}/tickets/${ticket.id || ticket._id}/pdf?token=${walletToken}`"
-              target="_blank"
-              rel="noopener"
-              class="btn-ghost btn-sm"
-            >
-              <Download class="w-3.5 h-3.5" /> PDF
-            </a>
           </slot>
         </div>
       </div>
@@ -85,11 +76,12 @@
       <!-- QR stub -->
       <div class="relative border-t sm:border-t-0 sm:border-l border-dashed border-line bg-paper/60 p-5 flex flex-col items-center justify-center gap-3">
         <div class="bg-white p-2.5 rounded-xl border border-line">
-          <QrCode :value="ticket.qrCodeHash" :size="128" />
+          <QrCode :value="qrValue || ''" :size="128" />
         </div>
         <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-muted text-center leading-relaxed">
-          Scan at the gate
+          Live gate code
         </p>
+        <p class="text-[9px] text-muted text-center leading-snug -mt-1">Refreshes automatically · screenshots expire</p>
         <p v-if="ticket.checkedInAt" class="text-[10px] font-semibold text-forest text-center">
           Checked in {{ formatTime(ticket.checkedInAt) }}
         </p>
@@ -110,12 +102,13 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowLeftRight, Check, Copy, Download, Tag } from 'lucide-vue-next';
+import { ArrowLeftRight, Check, Copy, Tag } from 'lucide-vue-next';
 
 const props = defineProps<{
   ticket: any;
   event?: any;
   walletToken?: string;
+  qrValue?: string;
 }>();
 
 defineEmits<{ transfer: []; resale: [] }>();

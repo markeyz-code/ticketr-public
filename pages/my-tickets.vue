@@ -182,6 +182,7 @@
               :ticket="ticket"
               :event="order.event"
               :wallet-token="token"
+              :qr-value="qrTokens[ticket.id || ticket._id]?.token"
               @transfer="openTransfer(ticket, order)"
               @resale="openResale(ticket, order)"
             />
@@ -191,7 +192,7 @@
         <div class="surface p-4 flex items-start gap-3">
           <ShieldCheck class="w-4 h-4 text-forest shrink-0 mt-0.5" />
           <p class="text-[12px] text-muted leading-relaxed">
-            This wallet is private to your email. Never forward the link or share a screenshot of your QR — a used QR is refused at the gate, and transfers rotate the code.
+            This wallet is private to your email. Your gate QR rotates every 60 seconds, so screenshots and forwarded links stop working. Never share this wallet link.
           </p>
         </div>
       </div>
@@ -296,8 +297,10 @@ const linkError = ref('');
 const devLink = ref('');
 
 const orders = ref<any[]>([]);
+const qrTokens = ref<Record<string, { token: string; expiresAt: string }>>({});
 const loading = ref(false);
 const error = ref('');
+let qrTimer: ReturnType<typeof setInterval> | undefined;
 
 const ticketCount = computed(() =>
   orders.value.reduce((sum, order) => sum + (order.tickets?.length || 0), 0),
@@ -329,6 +332,22 @@ async function requestLink() {
   }
 }
 
+async function loadQrTokens() {
+  if (!token.value) return;
+  try {
+    const data = await apiRequest<any>(`/orders/wallet/${encodeURIComponent(token.value)}/qr`, {
+      auth: false,
+    });
+    const next: Record<string, { token: string; expiresAt: string }> = {};
+    for (const item of data?.tickets || []) {
+      if (item?.id && item?.token) next[item.id] = { token: item.token, expiresAt: item.expiresAt };
+    }
+    qrTokens.value = next;
+  } catch {
+    // The wallet itself still works; the next refresh will retry.
+  }
+}
+
 async function loadWallet(showLoading = true) {
   if (!token.value) return;
   if (showLoading) loading.value = true;
@@ -336,6 +355,7 @@ async function loadWallet(showLoading = true) {
   try {
     const data = await apiRequest<any[]>(`/orders/wallet/${encodeURIComponent(token.value)}`, { auth: false });
     orders.value = Array.isArray(data) ? data : [];
+    await loadQrTokens();
   } catch (err) {
     error.value = errorMessage(err, 'This wallet link is invalid or has expired.');
     orders.value = [];
@@ -465,7 +485,13 @@ async function submitResale() {
 }
 
 onMounted(() => {
-  if (token.value) loadWallet();
+  if (!token.value) return;
+  loadWallet();
+  qrTimer = setInterval(loadQrTokens, 30_000);
+});
+
+onUnmounted(() => {
+  if (qrTimer) clearInterval(qrTimer);
 });
 
 useSeoMeta({

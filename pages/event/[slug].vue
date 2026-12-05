@@ -98,6 +98,9 @@
               <div class="flex flex-wrap items-center gap-2 mb-3">
                 <span v-for="tag in event.tags || []" :key="tag" class="chip !text-[10px]">{{ tag }}</span>
                 <span class="chip-soft !text-[10px]"><ShieldCheck class="w-3 h-3" /> Verified organizer</span>
+                <span v-if="event.requireIdAtGate" class="chip-soft !text-[10px]">
+                  <ShieldCheck class="w-3 h-3" /> {{ event.identityLabel || 'Photo ID' }} required at gate
+                </span>
               </div>
 
               <h1 class="font-display text-3xl sm:text-[2.6rem] leading-[1.05] font-semibold text-ink tracking-[-0.03em]">
