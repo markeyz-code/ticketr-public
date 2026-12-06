@@ -67,49 +67,135 @@
             class="lg:hidden p-2 rounded-full border border-line bg-white text-ink"
             :aria-expanded="menuOpen"
             aria-label="Open menu"
-            @click="menuOpen = !menuOpen"
+            aria-controls="mobile-navigation"
+            @click="menuOpen = true"
           >
-            <X v-if="menuOpen" class="w-5 h-5" />
-            <Menu v-else class="w-5 h-5" />
+            <Menu class="w-5 h-5" />
           </button>
         </div>
       </div>
 
-      <!-- Mobile menu -->
-      <Transition
-        enter-active-class="transition duration-200 ease-out"
-        enter-from-class="opacity-0 -translate-y-2"
-        enter-to-class="opacity-100 translate-y-0"
-        leave-active-class="transition duration-150 ease-in"
-        leave-from-class="opacity-100"
-        leave-to-class="opacity-0"
-      >
-        <div v-if="menuOpen" class="lg:hidden border-t border-line bg-paper px-5 pb-5 pt-3">
-          <form class="relative mb-3" role="search" @submit.prevent="submitSearch">
-            <Search class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              v-model="search"
-              type="search"
-              placeholder="Search events"
-              class="input !pl-10 !py-2.5"
-            />
-          </form>
-          <NuxtLink
-            v-for="item in navItems"
-            :key="item.label"
-            :to="item.to"
-            class="flex items-center justify-between px-3 py-3 rounded-xl text-sm font-semibold text-ink hover:bg-white transition"
-            @click="menuOpen = false"
+      <!-- Mobile drawer: fixed overlay, never part of document flow -->
+      <Teleport to="body">
+        <Transition
+          enter-active-class="transition duration-200 ease-out"
+          enter-from-class="opacity-0"
+          enter-to-class="opacity-100"
+          leave-active-class="transition duration-150 ease-in"
+          leave-from-class="opacity-100"
+          leave-to-class="opacity-0"
+        >
+          <div
+            v-if="menuOpen"
+            class="fixed inset-0 z-[80] bg-ink/60 backdrop-blur-[3px] lg:hidden"
+            aria-hidden="true"
+            @click="closeMenu"
+          />
+        </Transition>
+
+        <Transition
+          enter-active-class="transition duration-300 ease-out"
+          enter-from-class="translate-x-full"
+          enter-to-class="translate-x-0"
+          leave-active-class="transition duration-200 ease-in"
+          leave-from-class="translate-x-0"
+          leave-to-class="translate-x-full"
+        >
+          <aside
+            v-if="menuOpen"
+            class="fixed inset-y-0 right-0 z-[90] w-full sm:w-[400px] bg-paper shadow-2xl lg:hidden flex flex-col"
+            id="mobile-navigation"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
           >
-            {{ item.label }}
-            <ArrowUpRight class="w-4 h-4 text-muted" />
-          </NuxtLink>
-          <div class="grid grid-cols-2 gap-2 mt-3">
-            <NuxtLink to="/my-tickets" class="btn-secondary btn-sm" @click="menuOpen = false">My tickets</NuxtLink>
-            <NuxtLink :to="adminUrl" class="btn-primary btn-sm" @click="menuOpen = false">Host an event</NuxtLink>
-          </div>
-        </div>
-      </Transition>
+            <div class="flex items-center justify-between px-5 pt-5 pb-4 border-b border-line shrink-0">
+              <NuxtLink to="/" class="flex items-center gap-2.5" aria-label="Ticketr home" @click="closeMenu">
+                <span class="w-9 h-9 rounded-xl bg-ink flex items-center justify-center">
+                  <Ticket class="w-[18px] h-[18px] text-lime" />
+                </span>
+                <span class="font-display text-[22px] font-semibold tracking-[-0.04em] text-ink leading-none">
+                  ticketr<span class="text-forest">.</span>
+                </span>
+              </NuxtLink>
+              <button
+                type="button"
+                class="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-ink hover:border-ink/30 transition"
+                aria-label="Close menu"
+                @click="closeMenu"
+              >
+                Close <X class="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto overscroll-contain">
+              <div class="px-5 pt-6">
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">Menu</p>
+                <form class="relative mt-3" role="search" @submit.prevent="submitSearch">
+                  <Search class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    v-model="search"
+                    type="search"
+                    placeholder="Search events"
+                    aria-label="Search events"
+                    class="input !pl-10 !py-3 !rounded-full !bg-white"
+                  />
+                </form>
+
+                <nav class="mt-5" aria-label="Mobile primary">
+                  <NuxtLink
+                    v-for="(item, index) in navItems"
+                    :key="item.label"
+                    :to="item.to"
+                    class="group flex items-center justify-between gap-3 py-4 border-b border-line text-ink"
+                    @click="closeMenu"
+                  >
+                    <span class="flex items-center gap-3 min-w-0">
+                      <span class="mono text-[10px] text-muted/70">0{{ index + 1 }}</span>
+                      <span class="font-display text-[19px] font-semibold tracking-[-0.02em] truncate group-hover:text-forest transition">{{ item.label }}</span>
+                    </span>
+                    <ArrowUpRight class="w-4 h-4 text-muted shrink-0 group-hover:text-forest transition" />
+                  </NuxtLink>
+                </nav>
+
+                <div class="grid grid-cols-2 gap-2.5 mt-6">
+                  <NuxtLink to="/my-tickets" class="btn-secondary btn-sm justify-center" @click="closeMenu">
+                    <TicketCheck class="w-4 h-4" /> My tickets
+                  </NuxtLink>
+                  <NuxtLink :to="adminUrl" class="btn-primary btn-sm justify-center" @click="closeMenu">
+                    Host an event <ArrowUpRight class="w-4 h-4" />
+                  </NuxtLink>
+                </div>
+
+                <div class="mt-6 rounded-2xl border border-line bg-white p-4">
+                  <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-forest">
+                    <ShieldCheck class="w-4 h-4" /> Every pass is protected
+                  </div>
+                  <p class="text-[11.5px] text-muted leading-relaxed mt-2">
+                    Single-use rotating QR. Photo ID at the gate where required. No screenshots, no fake passes.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="shrink-0 border-t border-line p-4" style="padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));">
+              <NuxtLink
+                :to="adminUrl"
+                class="flex items-center justify-between rounded-2xl bg-ink px-4 py-3.5 text-paper hover:bg-forest transition"
+                @click="closeMenu"
+              >
+                <div>
+                  <p class="text-[9px] font-bold uppercase tracking-[0.16em] text-lime">For organizers</p>
+                  <p class="font-display text-[16px] font-semibold mt-0.5">Create and sell in minutes</p>
+                </div>
+                <span class="w-9 h-9 rounded-full bg-lime text-ink flex items-center justify-center shrink-0">
+                  <ArrowUpRight class="w-4 h-4" />
+                </span>
+              </NuxtLink>
+            </div>
+          </aside>
+        </Transition>
+      </Teleport>
     </header>
 
     <main id="main" class="flex-1 w-full">
@@ -195,15 +281,41 @@ const navItems = computed(() => [
   { label: 'For organizers', to: `${adminUrl.value}/signup` },
 ]);
 
-function submitSearch() {
+function closeMenu() {
   menuOpen.value = false;
+}
+
+let previousOverflow = '';
+
+watch(menuOpen, (open) => {
+  if (typeof document === 'undefined') return;
+  if (open) {
+    previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+  } else {
+    document.body.style.overflow = previousOverflow;
+  }
+});
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && menuOpen.value) closeMenu();
+}
+
+onMounted(() => window.addEventListener('keydown', onKeydown));
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown);
+  if (typeof document !== 'undefined') document.body.style.overflow = previousOverflow;
+});
+
+function submitSearch() {
+  closeMenu();
   router.push({ path: '/', query: search.value.trim() ? { q: search.value.trim() } : {} });
 }
 
 watch(
   () => route.fullPath,
   () => {
-    menuOpen.value = false;
+    closeMenu();
   },
 );
 </script>
