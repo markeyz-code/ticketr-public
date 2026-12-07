@@ -101,6 +101,9 @@
                 <span v-if="event.requireIdAtGate" class="chip-soft !text-[10px]">
                   <ShieldCheck class="w-3 h-3" /> {{ event.identityLabel || 'Photo ID' }} required at gate
                 </span>
+                <NuxtLink v-if="votingCampaign" :to="votingLink" class="chip-soft !text-[10px] !bg-forest !text-paper !border-forest">
+                  <Vote class="w-3 h-3" /> Vote in {{ votingCampaign.title }}
+                </NuxtLink>
               </div>
 
               <h1 class="font-display text-3xl sm:text-[2.6rem] leading-[1.05] font-semibold text-ink tracking-[-0.03em]">
@@ -702,6 +705,7 @@ import {
   Share2,
   ShieldCheck,
   Ticket,
+  Vote,
   UploadCloud,
   Video,
 } from 'lucide-vue-next';
@@ -771,6 +775,12 @@ const purchasableTiers = computed<any[]>(() =>
     : (event.value?.tiers || []).filter((tier: any) => tier.isActive !== false && tier.remaining > 0),
 );
 const organizerLink = computed(() => (tenantSlug.value ? `/?tenant=${tenantSlug.value}` : '/'));
+const votingCampaign = ref<any>(null);
+const votingLink = computed(() =>
+  votingCampaign.value
+    ? `/vote/${votingCampaign.value.tenantSlug}/${votingCampaign.value.campaign.slug}`
+    : '/',
+);
 
 const departmentOptions = computed<string[]>(() => event.value?.formSettings?.departmentOptions || []);
 const departmentLabel = computed(() => event.value?.formSettings?.departmentLabel || 'Department');
@@ -1305,8 +1315,16 @@ function scrollToCheckout() {
   checkout?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-onMounted(() => {
+onMounted(async () => {
   loadResale();
+  if (event.value?._id) {
+    try {
+      const result = await apiRequest<any>(`/voting/public/event/${event.value._id}`, { auth: false });
+      votingCampaign.value = result || null;
+    } catch {
+      votingCampaign.value = null;
+    }
+  }
 });
 
 useSeoMeta({
