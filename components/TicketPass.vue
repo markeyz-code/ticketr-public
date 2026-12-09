@@ -8,7 +8,12 @@
       <div class="p-5 sm:p-6 flex flex-col">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">{{ ticket.tier || 'Admission' }}</p>
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">{{ ticket.tier || 'Admission' }}</p>
+              <span v-if="(ticket.groupSize || 1) > 1" class="chip-lime !text-[9px] !px-1.5 !py-0.5">
+                Pass {{ ticket.seatIndex || 1 }} of {{ ticket.groupSize }}
+              </span>
+            </div>
             <h3 class="font-display text-xl font-semibold text-ink leading-tight mt-1 line-clamp-2">
               {{ event?.title || 'Event pass' }}
             </h3>
@@ -19,7 +24,8 @@
         <div class="mt-4 grid grid-cols-2 gap-3 text-[13px]">
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">Attendee</p>
-            <p class="font-semibold text-ink truncate">{{ cleanAttendeeName(ticket.attendeeName) || 'Guest' }}</p>
+            <p v-if="isUnclaimed" class="font-semibold text-amber-700 truncate">Unassigned guest</p>
+            <p v-else class="font-semibold text-ink truncate">{{ cleanAttendeeName(ticket.attendeeName) || 'Guest' }}</p>
           </div>
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">Venue</p>
@@ -53,22 +59,53 @@
 
         <div class="mt-4 flex flex-wrap items-center gap-2">
           <slot name="actions">
-            <button
-              v-if="ticket.status === 'ISSUED'"
-              type="button"
-              class="btn-secondary btn-sm"
-              @click="$emit('transfer')"
-            >
-              <ArrowLeftRight class="w-3.5 h-3.5" /> Transfer
-            </button>
-            <button
-              v-if="ticket.isResaleable !== false && ticket.status === 'ISSUED'"
-              type="button"
-              class="btn-ghost btn-sm"
-              @click="$emit('resale')"
-            >
-              <Tag class="w-3.5 h-3.5" /> Resell
-            </button>
+            <template v-if="isUnclaimed && ticket.status === 'ISSUED'">
+              <button
+                type="button"
+                class="btn-primary btn-sm"
+                @click="$emit('claim')"
+              >
+                <UserPlus class="w-3.5 h-3.5" /> Assign guest
+              </button>
+              <button
+                v-if="ticket.passToken && !singlePass"
+                type="button"
+                class="btn-secondary btn-sm"
+                @click="copyShareLink('claim')"
+              >
+                <Check v-if="copiedShare" class="w-3.5 h-3.5 text-forest" />
+                <Share2 v-else class="w-3.5 h-3.5" />
+                {{ copiedShare ? 'Link copied' : 'Share claim link' }}
+              </button>
+            </template>
+            <template v-else>
+              <button
+                v-if="ticket.status === 'ISSUED' && !singlePass"
+                type="button"
+                class="btn-secondary btn-sm"
+                @click="$emit('transfer')"
+              >
+                <ArrowLeftRight class="w-3.5 h-3.5" /> Transfer
+              </button>
+              <button
+                v-if="ticket.isResaleable !== false && ticket.status === 'ISSUED' && !singlePass"
+                type="button"
+                class="btn-ghost btn-sm"
+                @click="$emit('resale')"
+              >
+                <Tag class="w-3.5 h-3.5" /> Resell
+              </button>
+              <button
+                v-if="ticket.passToken && !singlePass && (ticket.groupSize || 1) > 1 && ticket.status === 'ISSUED'"
+                type="button"
+                class="btn-ghost btn-sm"
+                @click="copyShareLink('pass')"
+              >
+                <Check v-if="copiedShare" class="w-3.5 h-3.5 text-forest" />
+                <Share2 v-else class="w-3.5 h-3.5" />
+                {{ copiedShare ? 'Guest link copied' : 'Copy guest link' }}
+              </button>
+            </template>
           </slot>
         </div>
       </div>
@@ -102,23 +139,38 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowLeftRight, Check, Copy, Tag } from 'lucide-vue-next';
+import { ArrowLeftRight, Check, Copy, Share2, Tag, UserPlus } from 'lucide-vue-next';
 
 const props = defineProps<{
   ticket: any;
   event?: any;
   walletToken?: string;
   qrValue?: string;
+  singlePass?: boolean;
 }>();
 
-defineEmits<{ transfer: []; resale: [] }>();
+defineEmits<{ transfer: []; resale: []; claim: [] }>();
 
 const copied = ref(false);
+const copiedShare = ref(false);
+
+const isUnclaimed = computed(
+  () => !!props.ticket?.isGroupTicket && !props.ticket?.claimedAt && !props.ticket?.attendeeName,
+);
 
 async function copy() {
   const ok = await copyText(props.ticket.ticketNumber);
   if (!ok) return;
   copied.value = true;
   setTimeout(() => (copied.value = false), 1800);
+}
+
+async function copyShareLink(mode: 'claim' | 'pass') {
+  if (!props.ticket?.passToken || typeof window === 'undefined') return;
+  const url = `${window.location.origin}/my-tickets?${mode}=${encodeURIComponent(props.ticket.passToken)}`;
+  const ok = await copyText(url);
+  if (!ok) return;
+  copiedShare.value = true;
+  setTimeout(() => (copiedShare.value = false), 2000);
 }
 </script>

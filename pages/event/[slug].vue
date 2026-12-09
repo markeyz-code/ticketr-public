@@ -281,16 +281,21 @@
                       <div class="min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
                           <p class="font-semibold text-ink text-sm">{{ tier.name }}</p>
-                          <span v-if="tier.isCoupleTicket" class="chip-lime !text-[9px] !px-2 !py-0.5">Couple</span>
-                          <span v-if="tier.remaining <= 0" class="chip-coral !text-[9px] !px-2 !py-0.5">Sold out</span>
+                          <span v-if="unitsPerTier(tier) > 1" class="chip-lime !text-[9px] !px-2 !py-0.5">
+                            {{ unitsPerTier(tier) === 2 && tier.isCoupleTicket ? 'Couple · 2 passes' : `${unitsPerTier(tier)} passes included` }}
+                          </span>
+                          <span v-if="maxPackages(tier) <= 0" class="chip-coral !text-[9px] !px-2 !py-0.5">Sold out</span>
                         </div>
                         <p v-if="tier.description" class="text-[11.5px] text-muted mt-0.5 line-clamp-2">{{ tier.description }}</p>
                         <div class="mt-2 flex items-center gap-2">
                           <div class="h-1 w-20 rounded-full bg-line overflow-hidden">
                             <div class="h-full rounded-full bg-forest" :style="{ width: `${Math.min(100, tier.sellThrough || 0)}%` }" />
                           </div>
-                          <span class="text-[10px] font-semibold" :class="tier.remaining <= 10 ? 'text-coral' : 'text-muted'">
-                            {{ tier.remaining }} left
+                          <span class="text-[10px] font-semibold" :class="maxPackages(tier) <= 10 ? 'text-coral' : 'text-muted'">
+                            <template v-if="unitsPerTier(tier) > 1">
+                              {{ maxPackages(tier) }} group{{ maxPackages(tier) === 1 ? '' : 's' }} left ({{ tier.remaining }} passes)
+                            </template>
+                            <template v-else>{{ tier.remaining }} left</template>
                           </span>
                         </div>
                       </div>
@@ -301,8 +306,8 @@
 
                     <div class="flex items-center justify-between gap-3 mt-3 pt-3 border-t border-line/70">
                       <p class="text-[11px] text-muted">
-                        Max {{ Math.min(tier.maxPerPurchase || 5, tier.remaining) }} per order
-                        <span v-if="tier.isCoupleTicket"> · 2 passes each</span>
+                        Max {{ maxPackages(tier) }} per order
+                        <span v-if="unitsPerTier(tier) > 1"> · {{ unitsPerTier(tier) }} passes each</span>
                       </p>
                       <div class="flex items-center gap-1.5">
                         <button
@@ -318,7 +323,7 @@
                         <button
                           type="button"
                           class="w-8 h-8 rounded-lg bg-ink text-paper font-bold disabled:opacity-35 disabled:pointer-events-none"
-                          :disabled="(quantity[tier._id] || 0) >= Math.min(tier.maxPerPurchase || 5, tier.remaining) || tier.remaining <= 0"
+                          :disabled="(quantity[tier._id] || 0) >= maxPackages(tier) || maxPackages(tier) <= 0"
                           :aria-label="`Add one ${tier.name}`"
                           @click="setQuantity(tier, (quantity[tier._id] || 0) + 1)"
                         >
@@ -372,19 +377,53 @@
                 <!-- Attendees -->
                 <div v-if="itemCount > 0" class="space-y-3 pt-1">
                   <div class="flex items-center justify-between gap-2">
-                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">Who is attending</p>
-                    <label class="flex items-center gap-2 text-[11px] font-semibold text-muted cursor-pointer">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+                      Who is attending ({{ itemCount }} {{ itemCount === 1 ? 'pass' : 'passes' }})
+                    </p>
+                    <label v-if="!hasGroupSelection" class="flex items-center gap-2 text-[11px] font-semibold text-muted cursor-pointer">
                       <input v-model="sameAsBuyer" type="checkbox" class="w-3.5 h-3.5 rounded border-line text-forest focus:ring-forest" />
                       Same as buyer
                     </label>
                   </div>
 
-                  <div v-for="row in attendeeRows" :key="row.key" class="rounded-xl border border-line bg-white p-3.5 space-y-2.5">
+                  <!-- Group / table guest assignment mode -->
+                  <div v-if="hasGroupSelection" class="rounded-xl border border-line bg-paper/80 p-3 space-y-2">
+                    <p class="text-[11px] font-semibold text-ink">How would you like to assign your group passes?</p>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        class="rounded-lg border px-2.5 py-2 text-left text-[11.5px] font-semibold transition"
+                        :class="!assignGuestsLater ? 'border-ink bg-white text-ink shadow-sm' : 'border-line bg-transparent text-muted hover:text-ink'"
+                        @click="setGroupAssignMode(false)"
+                      >
+                        Enter guests now
+                        <span class="block text-[10px] font-normal text-muted mt-0.5">Name each person at checkout</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="rounded-lg border px-2.5 py-2 text-left text-[11.5px] font-semibold transition"
+                        :class="assignGuestsLater ? 'border-ink bg-white text-ink shadow-sm' : 'border-line bg-transparent text-muted hover:text-ink'"
+                        @click="setGroupAssignMode(true)"
+                      >
+                        Assign later in wallet
+                        <span class="block text-[10px] font-normal text-muted mt-0.5">Share claim links after paying</span>
+                      </button>
+                    </div>
+                    <p v-if="assignGuestsLater && event.requireIdAtGate" class="text-[10.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                      This event checks photo ID at the gate. Assign each guest’s real name in your wallet before they arrive.
+                    </p>
+                  </div>
+
+                  <div
+                    v-for="row in visibleAttendeeRows"
+                    :key="row.key"
+                    class="rounded-xl border border-line bg-white p-3.5 space-y-2.5"
+                  >
                     <div class="flex items-center justify-between gap-2">
                       <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">{{ row.label }}</p>
                       <span class="mono text-[10px] text-muted">{{ row.tierName }}</span>
                     </div>
-                    <div v-if="sameAsBuyer" class="rounded-lg bg-paper border border-line px-3 py-2 text-[11.5px] text-muted">
+                    <div v-if="sameAsBuyer || (assignGuestsLater && row.isPrimaryBuyerPass)" class="rounded-lg bg-paper border border-line px-3 py-2 text-[11.5px] text-muted">
                       Using buyer details: <span class="font-semibold text-ink">{{ buyer.name || 'name above' }}</span>
                       <span class="mx-1">·</span>{{ buyer.email || 'email above' }}
                     </div>
@@ -818,6 +857,7 @@ function syncBuyerPhoneToAttendees() {
 const quantity = reactive<Record<string, number>>({});
 const buyer = reactive({ name: '', email: '', phone: '' });
 const sameAsBuyer = ref(true);
+const assignGuestsLater = ref(false);
 const acceptedTerms = ref(false);
 const touched = reactive({ buyerName: false, buyerPhone: false, attendees: false });
 const attempted = ref(false);
@@ -834,6 +874,8 @@ type AttendeeRow = {
   tierId: string;
   tierName: string;
   label: string;
+  isGroupPass: boolean;
+  isPrimaryBuyerPass: boolean;
   name: string;
   email: string;
   department: string;
@@ -843,30 +885,56 @@ const attendees = reactive<Record<string, AttendeeRow[]>>({});
 
 function unitsPerTier(tier: any): number {
   if (!tier) return 1;
+  const explicit = Number(tier.passesPerUnit);
+  if (Number.isFinite(explicit) && explicit >= 1) return Math.min(50, Math.floor(explicit));
   if (tier.isCoupleTicket) return 2;
-  const match = String(tier.name || '').match(/table\s+(?:of|for)?\s*(\d+)/i);
-  return match ? Math.max(1, parseInt(match[1], 10)) : 1;
+  const match = String(tier.name || '').match(/(?:table|group|pack|bundle|squad)\s+(?:of|for)?\s*(\d+)/i);
+  return match ? Math.min(50, Math.max(1, parseInt(match[1], 10))) : 1;
+}
+
+function maxPackages(tier: any): number {
+  const units = unitsPerTier(tier);
+  const availablePackages = Math.floor(Number(tier.remaining || 0) / units);
+  return Math.max(0, Math.min(tier.maxPerPurchase || 5, availablePackages));
+}
+
+const hasGroupSelection = computed(() =>
+  (event.value?.tiers || []).some((tier: any) => (quantity[tier._id] || 0) > 0 && unitsPerTier(tier) > 1),
+);
+
+function setGroupAssignMode(later: boolean) {
+  assignGuestsLater.value = later;
+  if (!later) sameAsBuyer.value = false;
 }
 
 function setQuantity(tier: any, next: number) {
-  const max = Math.min(tier.maxPerPurchase || 5, tier.remaining);
+  const max = maxPackages(tier);
   const value = Math.max(0, Math.min(max, next));
   quantity[tier._id] = value;
 
   const units = unitsPerTier(tier);
+  if (units > 1 && value > 0 && sameAsBuyer.value) {
+    sameAsBuyer.value = false;
+  }
+
   const target = value * units;
   const rows = attendees[tier._id] || (attendees[tier._id] = []);
   while (rows.length < target) {
     const index = rows.length;
+    const passInGroup = (index % units) + 1;
+    const isPrimary = index === 0;
+    const prefillFromBuyer = sameAsBuyer.value || (units > 1 && isPrimary);
     rows.push({
       key: `${tier._id}-${index}`,
       tierId: tier._id,
       tierName: tier.name,
-      label: units > 1 ? `${tier.name} · Pass ${index + 1}` : `${tier.name}`,
-      name: sameAsBuyer.value ? buyer.name : '',
-      email: sameAsBuyer.value ? buyer.email : '',
+      label: units > 1 ? `${tier.name} · Pass ${passInGroup} of ${units}` : `${tier.name}`,
+      isGroupPass: units > 1,
+      isPrimaryBuyerPass: units > 1 && isPrimary,
+      name: prefillFromBuyer ? buyer.name : '',
+      email: prefillFromBuyer ? buyer.email : '',
       department: '',
-      custom: sameAsBuyer.value && buyer.phone
+      custom: prefillFromBuyer && buyer.phone
         ? Object.fromEntries(
             customFields.value.filter(isPhoneField).map((field) => [field.name, buyer.phone]),
           )
@@ -879,6 +947,11 @@ function setQuantity(tier: any, next: number) {
 const attendeeRows = computed<AttendeeRow[]>(() =>
   Object.values(attendees).flat().filter(Boolean),
 );
+
+const visibleAttendeeRows = computed<AttendeeRow[]>(() => {
+  if (!assignGuestsLater.value) return attendeeRows.value;
+  return attendeeRows.value.filter((row) => !row.isGroupPass || row.isPrimaryBuyerPass);
+});
 
 const itemCount = computed(() =>
   (event.value?.tiers || []).reduce((sum: number, tier: any) => sum + (quantity[tier._id] || 0) * unitsPerTier(tier), 0),
@@ -944,9 +1017,12 @@ function toggleCustomCheckbox(row: AttendeeRow, field: any) {
 
 const attendeeError = computed(() => {
   if (!touched.attendees) return '';
-  for (const row of attendeeRows.value) {
-    if (!row.name || row.name.length < 2) return `Add a name for ${row.label}`;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return `Add a valid email for ${row.label}`;
+  for (const row of visibleAttendeeRows.value) {
+    if (assignGuestsLater.value && row.isPrimaryBuyerPass) continue;
+    if (!sameAsBuyer.value) {
+      if (!row.name || row.name.length < 2) return `Add a name for ${row.label}`;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return `Add a valid email for ${row.label}`;
+    }
     if (requireDepartment.value && departmentOptions.value.length && !row.department) {
       return `Select ${departmentLabel.value.toLowerCase()} for ${row.label}`;
     }
@@ -999,13 +1075,17 @@ watch(
 watch(
   () => buyer.name,
   (value) => {
-    if (sameAsBuyer.value) attendeeRows.value.forEach((row) => (row.name = value));
+    attendeeRows.value.forEach((row) => {
+      if (sameAsBuyer.value || row.isPrimaryBuyerPass) row.name = value;
+    });
   },
 );
 watch(
   () => buyer.email,
   (value) => {
-    if (sameAsBuyer.value) attendeeRows.value.forEach((row) => (row.email = value));
+    attendeeRows.value.forEach((row) => {
+      if (sameAsBuyer.value || row.isPrimaryBuyerPass) row.email = value;
+    });
   },
 );
 
@@ -1099,16 +1179,22 @@ async function createOrder() {
     .map(([tierId, count]) => {
       const tier = (event.value.tiers || []).find((t: any) => t._id === tierId);
       if (!tier) return null;
+      const units = unitsPerTier(tier);
       const rows = attendees[tierId] || [];
+      const deferGuests = units > 1 && assignGuestsLater.value;
       return {
         tierId,
         quantity: count,
-        attendees: rows.map((row) => ({
-          name: sameAsBuyer.value ? buyer.name : row.name || buyer.name,
-          email: sameAsBuyer.value ? buyer.email : row.email || buyer.email,
-          departmentCode: row.department || undefined,
-          customData: row.custom || {},
-        })),
+        assignGuestsLater: deferGuests,
+        attendees: rows.map((row, idx) => {
+          const useBuyer = sameAsBuyer.value || (deferGuests && idx === 0);
+          return {
+            name: useBuyer ? buyer.name : deferGuests ? '' : row.name || buyer.name,
+            email: useBuyer ? buyer.email : deferGuests ? '' : row.email || buyer.email,
+            departmentCode: row.department || undefined,
+            customData: row.custom || {},
+          };
+        }),
       };
     })
     .filter(Boolean);

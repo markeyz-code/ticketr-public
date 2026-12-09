@@ -1,7 +1,7 @@
 <template>
   <div class="bg-paper min-h-[70vh]">
     <!-- ================= LOOKUP ================= -->
-    <section v-if="!token" class="relative overflow-hidden border-b border-line">
+    <section v-if="!hasAccessToken" class="relative overflow-hidden border-b border-line">
       <div class="absolute inset-0 bg-grid opacity-60" />
       <div class="shell relative py-14 sm:py-20">
         <div class="max-w-2xl">
@@ -57,6 +57,12 @@
 
     <!-- ================= WALLET ================= -->
     <section v-else class="shell py-8 sm:py-12">
+      <div v-if="isOffline" class="mb-5 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 flex items-center justify-between gap-3">
+        <p class="text-[12.5px] text-amber-900 font-medium">
+          Offline mode — showing saved passes. Your rotating gate QR continues updating locally.
+        </p>
+        <span class="chip-soft !text-[10px] shrink-0">Saved offline</span>
+      </div>
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
         <div>
           <span class="chip-soft"><ShieldCheck class="w-3 h-3" /> Private wallet</span>
@@ -182,9 +188,11 @@
               :ticket="ticket"
               :event="order.event"
               :wallet-token="token"
+              :single-pass="!!passToken || !!order.isSinglePassView"
               :qr-value="qrTokens[ticket.id || ticket._id]?.token"
               @transfer="openTransfer(ticket, order)"
               @resale="openResale(ticket, order)"
+              @claim="openClaim(ticket, order)"
             />
           </div>
         </section>
@@ -260,6 +268,42 @@
         <button class="btn-secondary" type="button" @click="modal = null">Cancel</button>
       </template>
     </UiModal>
+
+    <UiModal :open="modal === 'claim'" title="Assign guest pass" eyebrow="Group pass" @close="modal = null">
+      <div v-if="activeTicket" class="space-y-4">
+        <div class="rounded-xl bg-paper border border-line p-3.5 text-sm flex justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-semibold text-ink truncate">
+              {{ activeTicket.tier }}
+              <span v-if="(activeTicket.groupSize || 1) > 1"> · Pass {{ activeTicket.seatIndex }} of {{ activeTicket.groupSize }}</span>
+            </p>
+            <p class="mono text-[11px] text-muted">{{ activeTicket.ticketNumber }}</p>
+          </div>
+          <span class="chip-muted shrink-0">{{ activeOrder?.event?.title }}</span>
+        </div>
+        <p class="text-sm text-muted leading-relaxed">
+          Enter the guest’s real name and email. We’ll email them their own pass link and live QR code.
+        </p>
+        <p v-if="activeOrder?.event?.requireIdAtGate" class="text-[11.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          This event checks {{ activeOrder.event.identityLabel || 'photo ID' }} at the gate — enter the name matching their ID.
+        </p>
+        <div>
+          <label class="label">Guest full name</label>
+          <input v-model.trim="claimForm.name" type="text" class="input" placeholder="Full name" />
+        </div>
+        <div>
+          <label class="label">Guest email</label>
+          <input v-model.trim="claimForm.email" type="email" class="input" placeholder="guest@example.com" />
+        </div>
+        <p v-if="claimError" class="field-error">{{ claimError }}</p>
+      </div>
+      <template #footer>
+        <button class="btn-primary" type="button" :disabled="claimPending" @click="submitClaim">
+          {{ claimPending ? 'Assigning…' : 'Assign pass' }}
+        </button>
+        <button class="btn-secondary" type="button" @click="modal = null">Cancel</button>
+      </template>
+    </UiModal>
   </div>
 </template>
 
@@ -285,10 +329,29 @@ const config = useRuntimeConfig();
 const route = useRoute();
 
 const token = ref(typeof route.query.token === 'string' ? route.query.token : '');
+const passToken = ref(
+  typeof route.query.pass === 'string'
+    ? route.query.pass
+    : typeof route.query.claim === 'string'
+      ? route.query.claim
+      : '',
+);
+const isClaimMode = ref(typeof route.query.claim === 'string' && !!route.query.claim);
+
 if (typeof window !== 'undefined') {
-  if (token.value) sessionStorage.setItem('ticketr_wallet_token', token.value);
-  else token.value = sessionStorage.getItem('ticketr_wallet_token') || '';
+  if (token.value) {
+    sessionStorage.setItem('ticketr_wallet_token', token.value);
+    localStorage.setItem('ticketr_wallet_token', token.value);
+  } else if (!passToken.value) {
+    token.value =
+      sessionStorage.getItem('ticketr_wallet_token') ||
+      localStorage.getItem('ticketr_wallet_token') ||
+      '';
+  }
 }
+
+const hasAccessToken = computed(() => !!(token.value || passToken.value));
+const isOffline = ref(false);
 
 const email = ref('');
 const linkPending = ref(false);
@@ -301,6 +364,56 @@ const qrTokens = ref<Record<string, { token: string; expiresAt: string }>>({});
 const loading = ref(false);
 const error = ref('');
 let qrTimer: ReturnType<typeof setInterval> | undefined;
+
+function cacheKey(): string {
+  if (token.value) return `ticketr_wallet_cache_w_${token.value}`;
+  if (passToken.value) return `ticketr_wallet_cache_p_${passToken.value}`;
+  return '';
+}
+
+function saveWalletCache(data: any[]) {
+  if (typeof localStorage === 'undefined') return;
+  const key = cacheKey();
+  if (!key) return;
+  try {
+    localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), orders: data }));
+  } catch {
+    /* quota optional */
+  }
+}
+
+function loadWalletCache(): any[] | null {
+  if (typeof localStorage === 'undefined') return null;
+  const key = cacheKey();
+  if (!key) return null;
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed?.orders) ? parsed.orders : null;
+  } catch {
+    return null;
+  }
+}
+
+async function computeOfflineQrTokens() {
+  const next: Record<string, { token: string; expiresAt: string }> = { ...qrTokens.value };
+  const expiresAt = new Date((Math.floor(Date.now() / 60_000) + 2) * 60_000).toISOString();
+  for (const order of orders.value) {
+    for (const ticket of order.tickets || []) {
+      const id = ticket.id || ticket._id;
+      if (!id || !ticket.qrSeed) continue;
+      if (ticket.status === 'CANCELLED') continue;
+      try {
+        const localToken = await computeLocalDynamicQrToken(id, ticket.qrSeed);
+        next[id] = { token: localToken, expiresAt };
+      } catch {
+        /* WebCrypto unavailable */
+      }
+    }
+  }
+  qrTokens.value = next;
+}
 
 const ticketCount = computed(() =>
   orders.value.reduce((sum, order) => sum + (order.tickets?.length || 0), 0),
@@ -333,32 +446,59 @@ async function requestLink() {
 }
 
 async function loadQrTokens() {
-  if (!token.value) return;
+  if (!hasAccessToken.value) return;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    isOffline.value = true;
+    await computeOfflineQrTokens();
+    return;
+  }
   try {
-    const data = await apiRequest<any>(`/orders/wallet/${encodeURIComponent(token.value)}/qr`, {
-      auth: false,
-    });
+    const endpoint = passToken.value
+      ? `/orders/pass/${encodeURIComponent(passToken.value)}/qr`
+      : `/orders/wallet/${encodeURIComponent(token.value)}/qr`;
+    const data = await apiRequest<any>(endpoint, { auth: false });
+    isOffline.value = false;
     const next: Record<string, { token: string; expiresAt: string }> = {};
     for (const item of data?.tickets || []) {
       if (item?.id && item?.token) next[item.id] = { token: item.token, expiresAt: item.expiresAt };
     }
     qrTokens.value = next;
   } catch {
-    // The wallet itself still works; the next refresh will retry.
+    isOffline.value = typeof navigator !== 'undefined' && !navigator.onLine;
+    await computeOfflineQrTokens();
   }
 }
 
 async function loadWallet(showLoading = true) {
-  if (!token.value) return;
+  if (!hasAccessToken.value) return;
   if (showLoading) loading.value = true;
   error.value = '';
   try {
-    const data = await apiRequest<any[]>(`/orders/wallet/${encodeURIComponent(token.value)}`, { auth: false });
+    const endpoint = passToken.value
+      ? `/orders/pass/${encodeURIComponent(passToken.value)}`
+      : `/orders/wallet/${encodeURIComponent(token.value)}`;
+    const data = await apiRequest<any[]>(endpoint, { auth: false });
+    isOffline.value = false;
     orders.value = Array.isArray(data) ? data : [];
+    saveWalletCache(orders.value);
     await loadQrTokens();
-  } catch (err) {
-    error.value = errorMessage(err, 'This wallet link is invalid or has expired.');
-    orders.value = [];
+
+    if (isClaimMode.value && orders.value[0]?.tickets?.[0]) {
+      const t = orders.value[0].tickets[0];
+      if (!t.claimedAt && !t.attendeeName) {
+        openClaim(t, orders.value[0]);
+      }
+    }
+  } catch (err: any) {
+    const cached = loadWalletCache();
+    if (cached && (err?.status === 0 || (typeof navigator !== 'undefined' && !navigator.onLine))) {
+      isOffline.value = true;
+      orders.value = cached;
+      await computeOfflineQrTokens();
+    } else {
+      error.value = errorMessage(err, 'This wallet link is invalid or has expired.');
+      orders.value = [];
+    }
   } finally {
     loading.value = false;
   }
@@ -369,8 +509,13 @@ function refreshWallet() {
 }
 
 function forgetWallet() {
-  if (typeof window !== 'undefined') sessionStorage.removeItem('ticketr_wallet_token');
+  if (typeof window !== 'undefined') {
+    sessionStorage.removeItem('ticketr_wallet_token');
+    localStorage.removeItem('ticketr_wallet_token');
+  }
   token.value = '';
+  passToken.value = '';
+  isClaimMode.value = false;
   orders.value = [];
   error.value = '';
   if (typeof window !== 'undefined') navigateTo('/my-tickets');
@@ -404,7 +549,7 @@ async function payBalance(order: any) {
 // ---------------------------------------------------------------------------
 // Transfer
 // ---------------------------------------------------------------------------
-const modal = ref<null | 'transfer' | 'resale'>(null);
+const modal = ref<null | 'transfer' | 'resale' | 'claim'>(null);
 const activeTicket = ref<any>(null);
 const activeOrder = ref<any>(null);
 const transfer = reactive({ name: '', email: '' });
@@ -414,6 +559,57 @@ const resale = reactive({ price: 0 });
 const resalePending = ref(false);
 const resaleError = ref('');
 const resaleCap = ref(0);
+const claimForm = reactive({ name: '', email: '' });
+const claimPending = ref(false);
+const claimError = ref('');
+
+function openClaim(ticket: any, order: any) {
+  activeTicket.value = ticket;
+  activeOrder.value = order;
+  claimForm.name = '';
+  claimForm.email = '';
+  claimError.value = '';
+  modal.value = 'claim';
+}
+
+async function submitClaim() {
+  claimError.value = '';
+  if (!claimForm.name || claimForm.name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(claimForm.email)) {
+    claimError.value = 'Enter the guest’s full name and valid email address.';
+    return;
+  }
+  claimPending.value = true;
+  try {
+    if (token.value) {
+      await apiRequest(`/tickets/${activeTicket.value.id}/claim`, {
+        method: 'POST',
+        auth: false,
+        body: {
+          walletToken: token.value,
+          attendeeName: claimForm.name,
+          attendeeEmail: claimForm.email,
+        },
+      });
+    } else if (passToken.value) {
+      await apiRequest(`/tickets/claim-pass/${encodeURIComponent(passToken.value)}`, {
+        method: 'POST',
+        auth: false,
+        body: {
+          attendeeName: claimForm.name,
+          attendeeEmail: claimForm.email,
+        },
+      });
+      isClaimMode.value = false;
+    }
+    toast.success('Pass assigned! Ticket email is on its way.');
+    modal.value = null;
+    await loadWallet(false);
+  } catch (err) {
+    claimError.value = errorMessage(err);
+  } finally {
+    claimPending.value = false;
+  }
+}
 
 function openTransfer(ticket: any, order: any) {
   activeTicket.value = ticket;
@@ -484,14 +680,28 @@ async function submitResale() {
   }
 }
 
+function handleOnlineStatus() {
+  isOffline.value = typeof navigator !== 'undefined' ? !navigator.onLine : false;
+  loadQrTokens();
+}
+
 onMounted(() => {
-  if (!token.value) return;
+  if (typeof window !== 'undefined') {
+    isOffline.value = !navigator.onLine;
+    window.addEventListener('online', handleOnlineStatus);
+    window.addEventListener('offline', handleOnlineStatus);
+  }
+  if (!hasAccessToken.value) return;
   loadWallet();
-  qrTimer = setInterval(loadQrTokens, 30_000);
+  qrTimer = setInterval(loadQrTokens, 20_000);
 });
 
 onUnmounted(() => {
   if (qrTimer) clearInterval(qrTimer);
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('online', handleOnlineStatus);
+    window.removeEventListener('offline', handleOnlineStatus);
+  }
 });
 
 useSeoMeta({
