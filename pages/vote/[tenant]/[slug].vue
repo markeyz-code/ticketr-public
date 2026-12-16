@@ -81,7 +81,7 @@
 
         <div v-if="!currentCategory || currentCategory.contestants.length === 0" class="surface p-10 text-center">
           <Vote class="w-8 h-8 text-muted mx-auto" />
-          <p class="font-display text-xl font-semibold text-ink mt-3">Contestants are being added</p>
+          <p class="font-display text-xl font-semibold text-ink mt-3">Candidates are being added</p>
           <p class="text-sm text-muted mt-1">Check back shortly.</p>
         </div>
 
@@ -97,11 +97,13 @@
               </div>
               <div class="absolute bottom-0 inset-x-0 p-4">
                 <p class="font-display text-2xl font-semibold text-paper leading-tight">{{ contestant.name }}</p>
-                <p class="text-[11px] font-semibold text-paper/70 mt-0.5">{{ currentCategory.title }}</p>
+                <p class="text-[11px] font-semibold text-paper/70 mt-0.5">{{ currentCategory.title }}<span v-if="contestant.department || contestant.level"> · {{ [contestant.department, contestant.level].filter(Boolean).join(' · ') }}</span></p>
+                <p v-if="contestant.tagline" class="text-[11px] text-paper/75 mt-0.5">{{ contestant.tagline }}</p>
               </div>
             </div>
             <div class="p-4">
-              <p class="text-[12.5px] text-muted leading-relaxed line-clamp-3 min-h-[54px]">{{ contestant.bio || 'Meet this contestant.' }}</p>
+              <p class="text-[12.5px] text-muted leading-relaxed line-clamp-3 min-h-[54px]">{{ contestant.bio || 'Meet this candidate.' }}</p>
+              <p v-if="contestant.socialHandle" class="text-[10px] text-forest mt-2 truncate">{{ contestant.socialHandle }}</p>
               <div class="mt-4 flex items-center justify-between gap-3">
                 <div>
                   <p class="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">Votes</p>
