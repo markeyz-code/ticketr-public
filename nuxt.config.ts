@@ -19,8 +19,16 @@ function normalizeApiBase(value?: string): string {
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
   devtools: { enabled: false },
-  modules: ['@nuxtjs/tailwindcss', '@pinia/nuxt'],
-  css: ['~/assets/css/main.css'],
+  modules: ['@nuxtjs/tailwindcss', '@pinia/nuxt', '@nuxtjs/google-fonts'],
+  css: ['~/assets/css/main.css', '~/assets/css/landing.css'],
+  googleFonts: {
+    families: {
+      'Instrument Serif': [400],
+      Manrope: [400, 500, 700, 800],
+    },
+    display: 'swap',
+    preload: true,
+  },
   devServer: {
     port: 3002,
   },
@@ -41,6 +49,7 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/Instrument_Serif-normal-400-latin.woff2', crossorigin: 'anonymous' },
         { rel: 'manifest', href: '/site.webmanifest' },
         { rel: 'stylesheet', href: 'https://api.fontshare.com/v2/css?f[]=clash-display@200,300,400,500,600,700&f[]=satoshi@300,400,500,700,900&display=swap' },
       ],

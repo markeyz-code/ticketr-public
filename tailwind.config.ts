@@ -14,6 +14,8 @@ export default <Partial<Config>>{
         sans: ['Satoshi', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         heading: ['Clash Display', 'Satoshi', 'ui-sans-serif', 'sans-serif'],
         display: ['Clash Display', 'Satoshi', 'sans-serif'],
+        instrument: ['Instrument Serif', 'Georgia', 'serif'],
+        manrope: ['Manrope', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
         ink: {
@@ -75,6 +77,20 @@ export default <Partial<Config>>{
           600: '#C93617',
         },
         muted: '#6C7872',
+        green: '#12261E',
+        'green-2': '#1C382C',
+        cream: '#F6F4EE',
+        sage: '#E9EED8',
+        'landing-lime': '#DDF27A',
+        'landing-line': 'rgba(246,244,238,0.2)',
+        landing: {
+          green: '#12261E',
+          'green-2': '#1C382C',
+          lime: '#DDF27A',
+          cream: '#F6F4EE',
+          sage: '#E9EED8',
+          line: 'rgba(246,244,238,0.2)',
+        },
       },
       borderRadius: {
         xl: '14px',

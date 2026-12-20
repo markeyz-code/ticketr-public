@@ -1,0 +1,225 @@
+/* Ticketr landing page motion. All names are prefixed lp- to keep legacy pages untouched. */
+
+@property --sold-count {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 612;
+}
+
+@keyframes lp-ticket-float {
+  0%, 100% { transform: translateY(0) rotate(3deg); }
+  50% { transform: translateY(-12px) rotate(3deg); }
+}
+
+@keyframes lp-scan-loop {
+  0% { top: 0; opacity: 0; }
+  4% { opacity: 1; }
+  22% { top: 100%; opacity: 1; }
+  27% { top: 0; opacity: 0; }
+  52% { opacity: 0; }
+  57% { top: 0; opacity: 1; }
+  78% { top: 100%; opacity: 1; }
+  83% { top: 0; opacity: 0; }
+  100% { top: 0; opacity: 0; }
+}
+
+@keyframes lp-stamp-admitted {
+  0%, 23%, 100% { opacity: 0; transform: scale(0.7) rotate(-7deg); }
+  28%, 74% { opacity: 1; transform: scale(1) rotate(-7deg); }
+  80% { opacity: 0; transform: scale(0.7) rotate(-7deg); }
+}
+
+@keyframes lp-stamp-used {
+  0%, 78% { opacity: 0; transform: scale(0.7) rotate(-2deg); }
+  84%, 96% { opacity: 1; transform: scale(1) rotate(-2deg); }
+  100% { opacity: 0; transform: scale(0.7) rotate(-2deg); }
+}
+
+@keyframes lp-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes lp-gate-scroll {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+
+@keyframes lp-row-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lp-result-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes lp-sold-count {
+  from { --sold-count: 0; }
+  to { --sold-count: 612; }
+}
+
+@keyframes lp-live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(221, 242, 122, 0.4); }
+  50% { opacity: 0.7; transform: scale(0.85); box-shadow: 0 0 0 5px rgba(221, 242, 122, 0); }
+}
+
+@keyframes lp-reveal-rise {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lp-faq-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.lp-paused .lp-auto,
+.lp-paused.lp-auto {
+  animation-play-state: paused !important;
+}
+
+.lp-ticket-float {
+  animation: lp-ticket-float 7s ease-in-out infinite;
+}
+
+.lp-scan-loop {
+  animation: lp-scan-loop 6s linear infinite;
+}
+
+.lp-stamp-admitted {
+  animation: lp-stamp-admitted 6s ease-in-out infinite;
+}
+
+.lp-stamp-used {
+  animation: lp-stamp-used 6s ease-in-out infinite;
+}
+
+.lp-marquee-track {
+  width: max-content;
+  animation: lp-marquee 40s linear infinite;
+}
+
+.lp-gate-track {
+  animation: lp-gate-scroll 24s linear infinite;
+}
+
+.lp-journey-row {
+  opacity: 0;
+  animation: lp-row-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation-delay: calc(var(--row, 0) * 0.25s);
+}
+
+.lp-result-pop {
+  animation: lp-result-pop 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.lp-live-dot {
+  animation: lp-live-pulse 2s ease-in-out infinite;
+}
+
+.lp-reveal {
+  opacity: 1;
+}
+
+@supports (animation-timeline: view()) {
+  .lp-reveal {
+    animation: lp-reveal-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+}
+
+.lp-faq summary {
+  list-style: none;
+}
+
+.lp-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.lp-faq-plus {
+  transition: transform 300ms ease;
+}
+
+.lp-faq[open] .lp-faq-plus {
+  transform: rotate(45deg);
+}
+
+.lp-faq[open] .lp-faq-answer {
+  animation: lp-faq-in 250ms ease both;
+}
+
+.lp-sold-count {
+  --sold-count: 612;
+}
+
+.lp-sold-count::after {
+  counter-reset: sold var(--sold-count);
+  content: counter(sold);
+}
+
+.lp-sold-visible .lp-sold-count {
+  animation: lp-sold-count 3.5s linear both;
+}
+
+.lp-focus-lime:focus-visible {
+  outline: 3px solid #DDF27A !important;
+  outline-offset: 3px;
+}
+
+.lp-focus-green:focus-visible {
+  outline: 3px solid #12261E !important;
+  outline-offset: 3px;
+}
+
+.lp-ticket-notch {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #12261E;
+  z-index: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-root *,
+  .lp-root *::before,
+  .lp-root *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .lp-reveal,
+  .lp-journey-row {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .lp-ticket-float,
+  .lp-scan-loop,
+  .lp-marquee-track,
+  .lp-gate-track,
+  .lp-live-dot,
+  .lp-sold-visible .lp-sold-count,
+  .lp-stamp-used {
+    animation: none !important;
+  }
+
+  .lp-ticket-float { transform: rotate(3deg) !important; }
+  .lp-scan-loop,
+  .lp-stamp-used { display: none !important; }
+  .lp-stamp-admitted { opacity: 1 !important; transform: scale(1) rotate(-7deg) !important; }
+  .lp-sold-count { --sold-count: 612 !important; }
+  .lp-journey-row { --row: 0; }
+  .lp-faq-answer { animation: none !important; opacity: 1 !important; }
+  html { scroll-behavior: auto !important; }
+}
+
+@media (max-width: 860px) {
+  .lp-marquee-track { animation-duration: 40s; }
+}

@@ -225,9 +225,9 @@
           <div class="lg:col-span-2">
             <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted mb-4">Discover</p>
             <ul class="space-y-2.5 text-sm text-ink/75">
-              <li><NuxtLink to="/" class="hover:text-forest transition">All events</NuxtLink></li>
+              <li><NuxtLink to="/events" class="hover:text-forest transition">All events</NuxtLink></li>
               <li><NuxtLink to="/my-tickets" class="hover:text-forest transition">My tickets</NuxtLink></li>
-              <li><NuxtLink to="/#how-it-works" class="hover:text-forest transition">How it works</NuxtLink></li>
+              <li><NuxtLink to="/#journey" class="hover:text-forest transition">How it works</NuxtLink></li>
             </ul>
           </div>
 
@@ -243,7 +243,7 @@
           <div class="lg:col-span-3">
             <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted mb-4">Trust & support</p>
             <ul class="space-y-2.5 text-sm text-ink/75">
-              <li><NuxtLink to="/#trust" class="hover:text-forest transition">How we prevent ticket fraud</NuxtLink></li>
+              <li><NuxtLink to="/#cheat" class="hover:text-forest transition">How we prevent ticket fraud</NuxtLink></li>
               <li><NuxtLink to="/#trust" class="hover:text-forest transition">Transfer & resale policy</NuxtLink></li>
               <li><a href="mailto:support@ticketr.org" class="hover:text-forest transition">support@ticketr.org</a></li>
             </ul>
@@ -275,9 +275,9 @@ const menuOpen = ref(false);
 const search = ref(typeof route.query.q === 'string' ? route.query.q : '');
 
 const navItems = computed(() => [
-  { label: 'Discover events', to: '/' },
+  { label: 'Discover events', to: '/events' },
   { label: 'My tickets', to: '/my-tickets' },
-  { label: 'How it works', to: '/#how-it-works' },
+  { label: 'How it works', to: '/#journey' },
   { label: 'For organizers', to: `${adminUrl.value}/signup` },
 ]);
 
@@ -309,7 +309,7 @@ onBeforeUnmount(() => {
 
 function submitSearch() {
   closeMenu();
-  router.push({ path: '/', query: search.value.trim() ? { q: search.value.trim() } : {} });
+  router.push({ path: '/events', query: search.value.trim() ? { q: search.value.trim() } : {} });
 }
 
 watch(
