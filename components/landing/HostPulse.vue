@@ -2,7 +2,7 @@
   <section id="host" ref="root" :class="['lp-root scroll-mt-24 bg-sage text-green', paused ? 'lp-paused' : '']" aria-labelledby="host-title">
     <div class="mx-auto grid w-full max-w-[1180px] gap-12 px-7 py-[84px] min-[860px]:grid-cols-[0.9fr_1.1fr] min-[860px]:items-center min-[860px]:py-[130px]">
       <div>
-        <h2 id="host-title" class="lp-reveal max-w-[600px] font-instrument text-[clamp(44px,5.8vw,80px)] font-normal leading-[1.02] tracking-[-0.02em]">
+        <h2 id="host-title" class="lp-reveal max-w-[600px] font-display text-[clamp(44px,5.8vw,80px)] font-semibold leading-[1.02] tracking-[-0.02em]">
           For hosts: the whole room, in one view.
         </h2>
         <p class="mt-6 max-w-[540px] text-[19px] leading-[1.55] text-green/70">
@@ -17,7 +17,7 @@
       <!-- Sample dashboard data only. -->
       <div :class="['rounded-[30px] border border-landing-line bg-green p-5 text-cream sm:p-7', soldVisible ? 'lp-sold-visible' : '']">
         <div class="flex items-center justify-between gap-4">
-          <h3 class="font-instrument text-[30px] leading-none">Dinner &amp; Awards Night</h3>
+          <h3 class="font-display text-[30px] font-semibold leading-none">Dinner &amp; Awards Night</h3>
           <span class="flex items-center gap-2 text-xs font-semibold text-cream/65">
             <span class="lp-live-dot lp-auto h-2 w-2 rounded-full bg-landing-lime" aria-hidden="true" />
             Selling now
@@ -27,17 +27,17 @@
         <div class="mt-6 grid grid-cols-1 gap-3 min-[860px]:grid-cols-3">
           <div class="rounded-[20px] border border-landing-line p-4">
             <p class="text-xs text-cream/50">Gross</p>
-            <p class="mt-2 font-instrument text-[34px] leading-none">₦4.82m</p>
+            <p class="mt-2 font-display text-[34px] font-semibold leading-none">₦4.82m</p>
           </div>
           <div class="rounded-[20px] border border-landing-line p-4">
             <p class="text-xs text-cream/50">Sold</p>
-            <p class="mt-2 font-instrument text-[34px] leading-none">
+            <p class="mt-2 font-display text-[34px] font-semibold leading-none">
               <span class="lp-sold-count" style="--sold-count: 612" aria-label="612 tickets sold"></span>
             </p>
           </div>
           <div class="rounded-[20px] border border-landing-line p-4">
             <p class="text-xs text-cream/50">Checked in</p>
-            <p class="mt-2 font-instrument text-[34px] leading-none">78%</p>
+            <p class="mt-2 font-display text-[34px] font-semibold leading-none">78%</p>
           </div>
         </div>
 

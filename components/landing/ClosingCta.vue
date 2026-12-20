@@ -3,7 +3,7 @@
     <div class="mx-auto w-full max-w-[1180px] px-7 pb-10 pt-[84px] min-[860px]:pb-14 min-[860px]:pt-[130px]">
       <div class="rounded-[36px] bg-landing-lime p-[26px] text-green min-[860px]:p-[70px]">
         <div class="max-w-[800px]">
-          <h2 id="closing-title" class="lp-reveal font-instrument text-[clamp(44px,5.8vw,80px)] font-normal leading-[1.02] tracking-[-0.02em]">
+          <h2 id="closing-title" class="lp-reveal font-display text-[clamp(44px,5.8vw,80px)] font-semibold leading-[1.02] tracking-[-0.02em]">
             Bring your next event to a platform that respects the ticket.
           </h2>
           <p class="mt-6 max-w-[540px] text-[19px] leading-[1.5] text-green/70">
@@ -23,7 +23,7 @@
               <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cream p-1.5">
                 <img src="/ticketr-logo-mark.png" alt="" class="h-full w-full object-contain" />
               </span>
-              <span class="font-instrument text-[27px] leading-none">ticketr.</span>
+              <span class="font-display text-[27px] font-semibold leading-none">ticketr.</span>
             </NuxtLink>
             <p class="mt-3 max-w-[330px] text-[12px] leading-relaxed text-cream/55">Every pass single-use. Every price transparent. Every ticket private.</p>
           </div>

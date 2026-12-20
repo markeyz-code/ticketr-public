@@ -37,7 +37,7 @@
           leave-to-class="opacity-0"
         >
           <div :key="mode" class="mt-8">
-            <h1 id="hero-title" class="font-instrument text-[clamp(52px,7.4vw,108px)] font-normal leading-[1.02] tracking-[-0.02em] text-cream">
+            <h1 id="hero-title" class="font-display text-[clamp(52px,7.4vw,108px)] font-semibold leading-[1.02] tracking-[-0.02em] text-cream">
               <template v-if="mode === 'going'">Walk in like you belong there.</template>
               <template v-else>Sell out the room. Keep the record straight.</template>
             </h1>

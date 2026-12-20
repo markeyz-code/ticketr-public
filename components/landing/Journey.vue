@@ -1,7 +1,7 @@
 <template>
   <section id="journey" class="lp-root scroll-mt-24 bg-cream text-green">
     <div class="mx-auto w-full max-w-[1180px] px-7 py-[84px] min-[860px]:py-[130px]">
-      <h2 class="lp-reveal max-w-[780px] font-instrument text-[clamp(44px,5.8vw,80px)] font-normal leading-[1.02] tracking-[-0.02em]">
+      <h2 class="lp-reveal max-w-[780px] font-display text-[clamp(44px,5.8vw,80px)] font-semibold leading-[1.02] tracking-[-0.02em]">
         Your night, in four moments.
       </h2>
 
@@ -35,7 +35,7 @@
         class="mt-12 grid gap-10 min-[860px]:grid-cols-[0.82fr_1.18fr] min-[860px]:items-center"
       >
         <div>
-          <h3 class="font-instrument text-[clamp(38px,4vw,56px)] font-normal leading-[1.03] tracking-[-0.02em]">{{ current.title }}</h3>
+          <h3 class="font-display text-[clamp(38px,4vw,56px)] font-semibold leading-[1.03] tracking-[-0.02em]">{{ current.title }}</h3>
           <p class="mt-5 max-w-[440px] text-[19px] leading-[1.5] text-green/70">{{ current.lead }}</p>
           <button
             type="button"

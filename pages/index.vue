@@ -1,5 +1,5 @@
 <template>
-  <div class="lp-root min-h-screen bg-green font-manrope text-cream">
+  <div class="lp-root min-h-screen bg-green font-sans text-cream">
     <a href="#landing-main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-cream focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-green">Skip to content</a>
     <LandingHeader />
     <main id="landing-main">

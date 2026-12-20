@@ -2,7 +2,7 @@
   <section id="wallet" ref="root" :class="['lp-root bg-green text-cream', paused ? 'lp-paused' : '']" aria-labelledby="wallet-title">
     <div class="mx-auto grid w-full max-w-[1180px] gap-12 px-7 py-[84px] min-[860px]:grid-cols-[1.05fr_0.95fr] min-[860px]:items-center min-[860px]:py-[130px]">
       <div>
-        <h2 id="wallet-title" class="lp-reveal font-instrument text-[clamp(44px,5.8vw,80px)] font-normal leading-[1.02] tracking-[-0.02em]">
+        <h2 id="wallet-title" class="lp-reveal font-display text-[clamp(44px,5.8vw,80px)] font-semibold leading-[1.02] tracking-[-0.02em]">
           Your tickets, behind a private link.
         </h2>
         <p class="mt-6 max-w-[540px] text-[19px] leading-[1.55] text-cream/70">

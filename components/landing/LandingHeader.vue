@@ -5,7 +5,7 @@
         <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cream p-1.5">
           <img src="/ticketr-logo-mark.png" alt="" class="h-full w-full object-contain" />
         </span>
-        <span class="font-instrument text-[31px] leading-none">ticketr.</span>
+        <span class="font-display text-[31px] font-semibold leading-none">ticketr.</span>
       </NuxtLink>
 
       <nav class="hidden items-center gap-1 lg:flex" aria-label="Primary">

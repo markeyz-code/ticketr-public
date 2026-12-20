@@ -2,7 +2,7 @@
   <section id="cheat" ref="root" :class="['lp-root bg-green text-cream', paused ? 'lp-paused' : '']" aria-labelledby="cheat-title">
     <div class="mx-auto grid w-full max-w-[1180px] gap-12 px-7 py-[84px] min-[860px]:grid-cols-[0.95fr_1.05fr] min-[860px]:items-center min-[860px]:py-[130px]">
       <div>
-        <h2 id="cheat-title" class="lp-reveal font-instrument text-[clamp(44px,5.8vw,80px)] font-normal leading-[1.02] tracking-[-0.02em]">
+        <h2 id="cheat-title" class="lp-reveal font-display text-[clamp(44px,5.8vw,80px)] font-semibold leading-[1.02] tracking-[-0.02em]">
           Go on, try to cheat it.
         </h2>
         <p class="mt-6 max-w-[520px] text-[19px] leading-[1.55] text-cream/70">
@@ -31,7 +31,7 @@
         </div>
 
         <div :key="resultKey" class="lp-result-pop mt-6 max-w-[490px] rounded-[24px] border border-landing-line bg-green-2 p-5">
-          <span class="inline-flex rounded-full bg-landing-lime px-3 py-1 text-xs font-extrabold text-green">{{ current.result }}</span>
+          <span class="inline-flex rounded-full bg-landing-lime px-3 py-1 text-xs font-bold text-green">{{ current.result }}</span>
           <p class="mt-4 text-[16px] leading-[1.55] text-cream/85">{{ current.body }}</p>
         </div>
       </div>
@@ -39,7 +39,7 @@
       <div :class="paused || logHovered ? 'lp-paused' : ''" @mouseenter="logHovered = true" @mouseleave="logHovered = false">
         <div class="rounded-[30px] border border-landing-line bg-green-2/70 p-5 sm:p-7">
           <div class="flex items-center justify-between gap-3">
-            <h3 class="font-instrument text-[30px] leading-none">Gate log</h3>
+            <h3 class="font-display text-[30px] font-semibold leading-none">Gate log</h3>
             <span class="text-xs text-cream/45">Sample data</span>
           </div>
           <div class="mt-5 h-[390px] overflow-hidden rounded-[18px] border border-landing-line">

@@ -14,8 +14,6 @@ export default <Partial<Config>>{
         sans: ['Satoshi', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         heading: ['Clash Display', 'Satoshi', 'ui-sans-serif', 'sans-serif'],
         display: ['Clash Display', 'Satoshi', 'sans-serif'],
-        instrument: ['Instrument Serif', 'Georgia', 'serif'],
-        manrope: ['Manrope', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
         ink: {

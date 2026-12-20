@@ -15,7 +15,7 @@
         <span
           v-for="word in words"
           :key="`${copy}-${word}`"
-          class="inline-block whitespace-nowrap font-instrument text-[40px] font-normal leading-none transition-[letter-spacing] duration-300 ease-out hover:tracking-[0.04em] max-[860px]:text-[28px]"
+          class="inline-block whitespace-nowrap font-display text-[40px] font-medium leading-none transition-[letter-spacing] duration-300 ease-out hover:tracking-[0.04em] max-[860px]:text-[28px]"
         >
           {{ word }}
         </span>
