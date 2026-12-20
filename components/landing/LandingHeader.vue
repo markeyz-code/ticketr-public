@@ -2,8 +2,8 @@
   <header class="sticky top-0 z-50 border-b border-landing-line bg-green/95 text-cream backdrop-blur-md">
     <div class="mx-auto flex h-[76px] w-full max-w-[1180px] items-center justify-between gap-5 px-7">
       <NuxtLink to="/" class="lp-focus-lime inline-flex items-center gap-2 rounded-full py-2" aria-label="Ticketr home">
-        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-landing-lime text-green">
-          <span class="font-instrument text-[20px] leading-none">t</span>
+        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cream p-1.5">
+          <img src="/ticketr-logo-mark.png" alt="" class="h-full w-full object-contain" />
         </span>
         <span class="font-instrument text-[31px] leading-none">ticketr.</span>
       </NuxtLink>

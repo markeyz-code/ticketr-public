@@ -20,8 +20,8 @@
         <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <NuxtLink to="/" class="inline-flex items-center gap-2.5 text-cream" aria-label="Ticketr home">
-              <span class="flex h-8 w-8 items-center justify-center rounded-full bg-landing-lime text-green">
-                <span class="font-instrument text-[20px] leading-none">t</span>
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cream p-1.5">
+                <img src="/ticketr-logo-mark.png" alt="" class="h-full w-full object-contain" />
               </span>
               <span class="font-instrument text-[27px] leading-none">ticketr.</span>
             </NuxtLink>
