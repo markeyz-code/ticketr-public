@@ -1,6 +1,6 @@
 <template>
   <section ref="root" :class="['lp-root relative overflow-hidden bg-green text-cream', paused ? 'lp-paused' : '']" aria-labelledby="hero-title">
-    <div class="mx-auto grid w-full max-w-[1180px] gap-14 px-7 py-[84px] min-[860px]:grid-cols-[1.05fr_0.95fr] min-[860px]:items-center min-[860px]:py-[130px]">
+    <div class="mx-auto grid w-full max-w-[1320px] gap-14 px-4 sm:px-6 py-[84px] min-[860px]:grid-cols-[1.05fr_0.95fr] min-[860px]:items-center min-[860px]:py-[130px]">
       <div>
         <div
           class="inline-flex rounded-full border border-landing-line bg-green-2/60 p-1"

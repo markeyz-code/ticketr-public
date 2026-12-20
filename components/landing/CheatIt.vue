@@ -1,6 +1,6 @@
 <template>
   <section id="cheat" ref="root" :class="['lp-root bg-green text-cream', paused ? 'lp-paused' : '']" aria-labelledby="cheat-title">
-    <div class="mx-auto grid w-full max-w-[1180px] gap-12 px-7 py-[84px] min-[860px]:grid-cols-[0.95fr_1.05fr] min-[860px]:items-center min-[860px]:py-[130px]">
+    <div class="mx-auto grid w-full max-w-[1320px] gap-12 px-4 sm:px-6 py-[84px] min-[860px]:grid-cols-[0.95fr_1.05fr] min-[860px]:items-center min-[860px]:py-[130px]">
       <div>
         <h2 id="cheat-title" class="lp-reveal font-display text-[clamp(44px,5.8vw,80px)] font-semibold leading-[1.02] tracking-[-0.02em]">
           Go on, try to cheat it.

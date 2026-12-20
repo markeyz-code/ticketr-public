@@ -1,11 +1,11 @@
 <template>
   <header class="sticky top-0 z-50 border-b border-landing-line bg-green/95 text-cream backdrop-blur-md">
-    <div class="mx-auto flex h-[76px] w-full max-w-[1180px] items-center justify-between gap-5 px-7">
+    <div class="mx-auto flex h-[76px] w-full max-w-[1320px] items-center justify-between gap-5 px-4 sm:px-6">
       <NuxtLink to="/" class="lp-focus-lime inline-flex items-center gap-2 rounded-full py-2" aria-label="Ticketr home">
-        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cream p-1.5">
-          <img src="/ticketr-logo-mark.png" alt="" class="h-full w-full object-contain" />
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-landing-lime">
+          <Ticket class="h-[18px] w-[18px] text-green" />
         </span>
-        <span class="font-display text-[31px] font-semibold leading-none">ticketr.</span>
+        <span class="font-display text-[31px] font-semibold leading-none">ticketr<span class="text-landing-lime">.</span></span>
       </NuxtLink>
 
       <nav class="hidden items-center gap-1 lg:flex" aria-label="Primary">
@@ -29,7 +29,7 @@
       </div>
     </div>
 
-    <div v-if="menuOpen" id="landing-mobile-menu" class="border-t border-landing-line bg-green px-7 pb-6 pt-4 lg:hidden">
+    <div v-if="menuOpen" id="landing-mobile-menu" class="border-t border-landing-line bg-green px-4 sm:px-6 pb-6 pt-4 lg:hidden">
       <nav class="grid gap-1" aria-label="Mobile primary">
         <NuxtLink to="/events" class="lp-focus-lime flex min-h-[48px] items-center rounded-xl px-3 text-sm font-semibold text-cream/80 transition-all duration-300 hover:bg-green-2 hover:text-cream active:scale-[0.98]" @click="menuOpen = false">Discover events</NuxtLink>
         <a href="#journey" class="lp-focus-lime flex min-h-[48px] items-center rounded-xl px-3 text-sm font-semibold text-cream/80 transition-all duration-300 hover:bg-green-2 hover:text-cream active:scale-[0.98]" @click="menuOpen = false">How it works</a>
@@ -42,6 +42,7 @@
 </template>
 
 <script setup lang="ts">
+import { Ticket } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const menuOpen = ref(false);

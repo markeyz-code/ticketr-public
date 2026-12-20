@@ -1,6 +1,6 @@
 <template>
   <section class="lp-root bg-green text-cream" aria-labelledby="closing-title">
-    <div class="mx-auto w-full max-w-[1180px] px-7 pb-10 pt-[84px] min-[860px]:pb-14 min-[860px]:pt-[130px]">
+    <div class="mx-auto w-full max-w-[1320px] px-4 sm:px-6 pb-10 pt-[84px] min-[860px]:pb-14 min-[860px]:pt-[130px]">
       <div class="rounded-[36px] bg-landing-lime p-[26px] text-green min-[860px]:p-[70px]">
         <div class="max-w-[800px]">
           <h2 id="closing-title" class="lp-reveal font-display text-[clamp(44px,5.8vw,80px)] font-semibold leading-[1.02] tracking-[-0.02em]">
@@ -20,10 +20,10 @@
         <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <NuxtLink to="/" class="inline-flex items-center gap-2.5 text-cream" aria-label="Ticketr home">
-              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cream p-1.5">
-                <img src="/ticketr-logo-mark.png" alt="" class="h-full w-full object-contain" />
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-landing-lime">
+                <Ticket class="h-[18px] w-[18px] text-green" />
               </span>
-              <span class="font-display text-[27px] font-semibold leading-none">ticketr.</span>
+              <span class="font-display text-[27px] font-semibold leading-none">ticketr<span class="text-landing-lime">.</span></span>
             </NuxtLink>
             <p class="mt-3 max-w-[330px] text-[12px] leading-relaxed text-cream/55">Every pass single-use. Every price transparent. Every ticket private.</p>
           </div>
@@ -49,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import { Ticket } from 'lucide-vue-next';
 import { lpDarkOnLime, lpGhostGreen } from '~/utils/landing';
 
 const adminUrl = computed(() => appOrigin('admin'));

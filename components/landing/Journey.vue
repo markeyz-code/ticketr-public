@@ -1,6 +1,6 @@
 <template>
   <section id="journey" class="lp-root scroll-mt-24 bg-cream text-green">
-    <div class="mx-auto w-full max-w-[1180px] px-7 py-[84px] min-[860px]:py-[130px]">
+    <div class="mx-auto w-full max-w-[1320px] px-4 sm:px-6 py-[84px] min-[860px]:py-[130px]">
       <h2 class="lp-reveal max-w-[780px] font-display text-[clamp(44px,5.8vw,80px)] font-semibold leading-[1.02] tracking-[-0.02em]">
         Your night, in four moments.
       </h2>

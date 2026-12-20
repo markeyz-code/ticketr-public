@@ -1,6 +1,6 @@
 <template>
   <section id="host" ref="root" :class="['lp-root scroll-mt-24 bg-sage text-green', paused ? 'lp-paused' : '']" aria-labelledby="host-title">
-    <div class="mx-auto grid w-full max-w-[1180px] gap-12 px-7 py-[84px] min-[860px]:grid-cols-[0.9fr_1.1fr] min-[860px]:items-center min-[860px]:py-[130px]">
+    <div class="mx-auto grid w-full max-w-[1320px] gap-12 px-4 sm:px-6 py-[84px] min-[860px]:grid-cols-[0.9fr_1.1fr] min-[860px]:items-center min-[860px]:py-[130px]">
       <div>
         <h2 id="host-title" class="lp-reveal max-w-[600px] font-display text-[clamp(44px,5.8vw,80px)] font-semibold leading-[1.02] tracking-[-0.02em]">
           For hosts: the whole room, in one view.

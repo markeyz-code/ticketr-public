@@ -1,6 +1,6 @@
 <template>
   <section id="faq" class="lp-root scroll-mt-24 bg-cream text-green" aria-labelledby="faq-title">
-    <div class="mx-auto w-full max-w-[1180px] px-7 py-[84px] min-[860px]:py-[130px]">
+    <div class="mx-auto w-full max-w-[1320px] px-4 sm:px-6 py-[84px] min-[860px]:py-[130px]">
       <div class="max-w-[820px]">
         <h2 id="faq-title" class="lp-reveal font-display text-[clamp(44px,5.8vw,80px)] font-semibold leading-[1.02] tracking-[-0.02em]">Questions</h2>
 
